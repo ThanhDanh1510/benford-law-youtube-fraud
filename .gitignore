@@ -8,7 +8,6 @@ __pycache__/
 *.pyc
 .pytest_cache/
 .ipynb_checkpoints/
-ket_qua/
 # Tep tam cua trinh soan thao
 .vscode/
 .idea/
