@@ -1,0 +1,15 @@
+# Du lieu: chi giu cau truc thu muc va huong dan lay du lieu
+data/*/*
+!data/*/.gitkeep
+!data/raw/CACH_LAY_DU_LIEU.md
+# Moi truong va tep sinh ra
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+.ipynb_checkpoints/
+ket_qua/
+# Tep tam cua trinh soan thao
+.vscode/
+.idea/
+*.swp

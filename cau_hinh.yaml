@@ -1,0 +1,62 @@
+# Cau hinh do an: dau van tay Benford tren YouTube Trending.
+# Moi duong dan tinh tu thu muc chua tep nay (goc kho). Doi nguong o day, khong mo tep .py.
+
+nhom: "00"
+thanh_vien: ["MSSV_TV1", "MSSV_TV2", "MSSV_TV3", "MSSV_TV4"]
+cau_hoi: >-
+  Trong YouTube Trending cua My, Canada, Duc va Phap (11/2017 - 06/2018), sau khi tru
+  phan lech do lay mau, danh muc nao mat dau van tay Benford cua luot xem ro nhat, lech
+  gap bao nhieu lan danh muc khop nhat, va nguong Nigrini ket luan sai bao nhieu nhom?
+seed: 2018
+
+duong_dan:
+  raw: data/raw
+  external: data/external
+  interim: data/interim
+  processed: data/processed
+  ket_qua: ket_qua
+  hinh: ket_qua/hinh
+  bang: ket_qua/bang
+  nhat_ky: ket_qua/nhat_ky.log
+  tom_tat: ket_qua/tom_tat.json
+  bang_ghep: data/interim/bang_ghep.pkl
+  thong_ke_lam_sach: data/interim/thong_ke_lam_sach.json
+  ket_qua_phan_tich: data/interim/ket_qua_phan_tich.json
+  bang_sach: data/processed/bang_sach.pkl
+
+nguon:
+  quoc_gia: [US, CA, DE, FR]
+  mau_tep_csv: "{quoc_gia}videos.csv"
+  mau_tep_json: "{quoc_gia}_category_id.json"
+  ma_hoa: utf-8
+  cot_bat_buoc: [video_id, trending_date, channel_title, category_id, publish_time, views,
+                 likes, dislikes, comment_count, comments_disabled, ratings_disabled]
+  cot_bo: [title, tags, description, thumbnail_link]
+
+lam_sach:
+  dinh_dang_ngay_trending: "%y.%d.%m"
+  cot_so: [views, likes, dislikes, comment_count]
+  cot_khong_duoc_thieu: [quoc_gia, video_id, trending_date, views]
+  so_khong_gia:              # chuc nang bi tat thi so 0 la "khong co so lieu"
+    ratings_disabled: [likes, dislikes]
+    comments_disabled: [comment_count]
+  danh_muc:
+    nhan_khong_ro: "Khong xac dinh"
+    ma_bo_sung:              # ma co trong CSV nhung thieu trong JSON cua nuoc do
+      29: "Nonprofits & Activism"
+    doi_ten: {}
+
+phan_tich:
+  cot_so: views
+  khoa_video: [quoc_gia, video_id]
+  nhom_theo: [quoc_gia, danh_muc]
+  so_video_toi_thieu: 300
+  so_lan_mo_phong: 1000
+  phan_vi_nhieu: 0.95
+  khoang_log10_mo_phong: [2, 8]
+  nguong_nigrini: [0.006, 0.012, 0.015]
+  nguong_kenh_quen: 20
+  cac_n_bang_nhieu: [300, 500, 1000, 2000, 3000, 5000, 10000]
+
+bieu_do:
+  dpi: 150

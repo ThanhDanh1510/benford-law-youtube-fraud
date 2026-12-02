@@ -1,0 +1,9 @@
+video_id,trending_date,title,channel_title,category_id,publish_time,tags,views,likes,dislikes,comment_count,thumbnail_link,comments_disabled,ratings_disabled,video_error_or_removed,description
+a1,17.14.11,,K1,24,2017-11-13T10:00:00.000Z,,1200,10,1,5,,False,False,False,
+a1,17.15.11,,K1,24,2017-11-13T10:00:00.000Z,,2500,20,2,9,,False,False,False,
+a2,17.14.11,,K2,10,2017-11-12T08:00:00.000Z,,34000,0,0,7,,False,True,False,
+a3,17.14.11,,K3,29,2017-11-14T08:00:00.000Z,,560,4,0,0,,True,False,False,
+a4,17.16.11,,K4,99,2017-11-15T08:00:00.000Z,,78,1,0,2,,False,False,False,
+a5,17.32.13,,K5,24,2017-11-15T08:00:00.000Z,,910,3,1,1,,False,False,False,
+a6,17.16.11,,K6,24,2017-11-15T08:00:00.000Z,,abc,3,1,1,,False,False,False,
+a2,17.14.11,,K2,10,2017-11-12T08:00:00.000Z,,34000,0,0,7,,False,True,False,
