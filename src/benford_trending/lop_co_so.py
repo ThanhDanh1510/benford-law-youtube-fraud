@@ -167,7 +167,10 @@ class KiemTraChuSo(ABC):
         Ngoai le:
             (khong co)
         """
-        # TODO(TV3): tu viet than ham
+        hop_le = so.dropna()
+        chu_so = self.trich_mang(hop_le.to_numpy(dtype=float))
+        mat_na = chu_so >= 0
+        ket_qua = pd.Series(chu_so[mat_na], index=hop_le.index[mat_na], dtype=int)
         return ket_qua
 
     def ty_le_quan_sat(self, chu_so: pd.Series) -> pd.Series:
@@ -182,19 +185,23 @@ class KiemTraChuSo(ABC):
         Ngoai le:
             (khong co)
         """
-        # TODO(TV3): tu viet than ham
-        return ty_le
+        dem = chu_so.value_counts().reindex(self.cac_chu_so, fill_value=0)
+        tong = dem.sum()
+        if tong == 0:
+            return dem.astype(float)
+        return dem / tong
 
     @staticmethod
     def _so_mu(mang: np.ndarray) -> np.ndarray:
         """Bac mu thap phan e sao cho 10^e <= x < 10^(e+1), da sua sai so cua log10."""
-        # TODO(TV3): tu viet than ham
+        mu = np.floor(np.log10(mang)).astype(int)
+        mu[mang >= np.power(10.0, mu + 1)] += 1
+        mu[mang < np.power(10.0, mu)] -= 1
         return mu
 
     def __repr__(self) -> str:
         """Ten lop, dung khi ghi nhat ky."""
-        # TODO(TV3): tu viet than ham
-        return chuoi
+        return f"{self.__class__.__name__}()"
 
 
 class ChuSoDau(KiemTraChuSo):
@@ -205,18 +212,22 @@ class ChuSoDau(KiemTraChuSo):
     @property
     def cac_chu_so(self) -> np.ndarray:
         """Cac chu so 1 den 9."""
-        # TODO(TV3): tu viet than ham
-        return chu_so
+        return np.arange(1, 10)
 
     @property
     def ty_le_ky_vong(self) -> pd.Series:
         """P(d) = log10(1 + 1/d)."""
-        # TODO(TV3): tu viet than ham
-        return ty_le
+        chu_so = self.cac_chu_so
+        return pd.Series(np.log10(1 + 1 / chu_so), index=chu_so)
 
     def trich_mang(self, mang: np.ndarray) -> np.ndarray:
         """Chu so dau cua tung phan tu; -1 voi phan tu nho hon 1."""
-        # TODO(TV3): tu viet than ham
+        ket_qua = np.full(mang.shape, -1, dtype=int)
+        hop_le = mang >= 1
+        if np.any(hop_le):
+            x = mang[hop_le]
+            mu = self._so_mu(x)
+            ket_qua[hop_le] = np.clip(np.floor(x / np.power(10.0, mu)).astype(int), 1, 9)
         return ket_qua
 
 
@@ -228,16 +239,22 @@ class ChuSoThuHai(KiemTraChuSo):
     @property
     def cac_chu_so(self) -> np.ndarray:
         """Cac chu so 0 den 9."""
-        # TODO(TV3): tu viet than ham
-        return chu_so
+        return np.arange(0, 10)
 
     @property
     def ty_le_ky_vong(self) -> pd.Series:
         """P2(d) = tong theo chu so dau k cua log10(1 + 1/(10k + d))."""
-        # TODO(TV3): tu viet than ham
-        return ty_le
+        k = np.arange(1, 10)[:, None]
+        d = self.cac_chu_so[None, :]
+        ty_le = np.log10(1 + 1 / (10 * k + d)).sum(axis=0)
+        return pd.Series(ty_le, index=self.cac_chu_so)
 
     def trich_mang(self, mang: np.ndarray) -> np.ndarray:
         """Chu so thu hai cua tung phan tu; -1 voi phan tu nho hon 10."""
-        # TODO(TV3): tu viet than ham
+        ket_qua = np.full(mang.shape, -1, dtype=int)
+        hop_le = mang >= 10
+        if np.any(hop_le):
+            x = mang[hop_le]
+            mu = self._so_mu(x)
+            ket_qua[hop_le] = np.floor(x / np.power(10.0, mu - 1)).astype(int) % 10
         return ket_qua
