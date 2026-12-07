@@ -135,32 +135,98 @@ class ThongKeLamSach:
     KHOA = ("gia_tri_thieu", "ban_ghi_trung", "kieu_sai", "danh_muc_chuan_hoa")
 
     def __init__(self, truoc: pd.DataFrame, sau: pd.DataFrame, cau_hinh: CauHinh) -> None:
-        # TODO(TV2): gan thuoc tinh truoc, sau, cau_hinh, _khong_trung
-        pass
+        for ten, bang, cac_cot in [
+            ("truoc", truoc, ["danh_muc", "trending_date"]),
+            ("sau", sau, ["danh_muc"]),
+        ]:
+            cot_thieu = [cot for cot in cac_cot if cot not in bang.columns]
+            if cot_thieu:
+                raise ThieuCotError(f"Bang {ten} thieu cot: {cot_thieu}")
+
+        self.truoc = truoc
+        self.sau = sau
+        self.cau_hinh = cau_hinh
+        self._khong_trung = truoc.drop_duplicates()
 
     @property
     def ban_ghi_trung(self) -> int:
-        """So dong trung hoan toan voi mot dong khac da bi bo."""
-        # TODO(TV2): tu viet than ham
-        return so_dong
+        """Dem dong trung hoan toan da bi bo.
+
+        Tham so:
+            (khong co)
+
+        Tra ve:
+            So dong trung.
+
+        Ngoai le:
+            (khong co)
+        """
+        return int(len(self.truoc) - len(self._khong_trung))
 
     @property
     def gia_tri_thieu(self) -> int:
-        """So o thieu o cot bat buoc cong so o '0 gia' doi thanh NaN, tren dong khong trung."""
-        # TODO(TV2): tu viet than ham
-        return so_o
+        """Dem o thieu bat buoc va o '0 gia' tren bang da bo trung.
+
+        Tham so:
+            (khong co)
+
+        Tra ve:
+            Tong so o thieu va o bang 0 khi chuc nang tuong ung bi tat.
+
+        Ngoai le:
+            (khong co)
+        """
+        bang = self._khong_trung
+        quy_tac = self.cau_hinh["lam_sach"]
+        cot_bat_buoc = [cot for cot in quy_tac["cot_khong_duoc_thieu"] if cot in bang.columns]
+        so_dong_trong = int(bang[cot_bat_buoc].isna().sum().sum())
+        for cot_tat, cac_cot in quy_tac["so_khong_gia"].items():
+            if cot_tat not in bang.columns:
+                continue
+            for cot in cac_cot:
+                if cot in bang.columns:
+                    so = pd.to_numeric(bang[cot], errors="coerce")
+                    so_dong_trong += int((bang[cot_tat].eq(True) & so.eq(0)).sum())
+        return so_dong_trong
 
     @property
     def kieu_sai(self) -> int:
-        """So dong co it nhat mot o phai ep kieu: ngay luu dang chuoi, hoac so khong doc duoc."""
-        # TODO(TV2): tu viet than ham
-        return so_dong
+        """Dem moi dong can ep kieu mot lan, ke ca dong co nhieu o sai.
+
+        Tham so:
+            (khong co)
+
+        Tra ve:
+            So dong co ngay dang chuoi hoac gia tri so khong doc duoc.
+
+        Ngoai le:
+            (khong co)
+        """
+        bang = self._khong_trung
+        sai_kieu = bang["trending_date"].map(lambda ngay: isinstance(ngay, str))
+        for cot in self.cau_hinh["lam_sach"]["cot_so"]:
+            if cot in bang.columns:
+                so = pd.to_numeric(bang[cot], errors="coerce")
+                sai_kieu |= bang[cot].notna() & so.isna()
+        return int(sai_kieu.sum()) #Đếm nếu bị lỗi 1 trong 2
 
     @property
     def danh_muc_chuan_hoa(self) -> int:
-        """So dong cua bang sau co danh muc khac gia tri goc (dien ma thieu hoac doi ten)."""
-        # TODO(TV2): tu viet than ham
-        return so_dong
+        """Dem danh muc thay doi tren cac dong con lai, doi chieu theo chi so.
+
+        Tham so:
+            (khong co)
+
+        Tra ve:
+            So dong duoc dien hoac doi ten danh muc.
+
+        Ngoai le:
+            (khong co)
+        """
+        goc = self.truoc.loc[self.sau.index, "danh_muc"]
+        moi = self.sau["danh_muc"]
+        giong_nhau = goc.eq(moi).fillna(False) | (goc.isna() & moi.isna())
+        return int((~giong_nhau).sum())
 
     def thanh_tu_dien(self) -> dict[str, int]:
         """Tu dien dung bon khoa cua thong_ke_lam_sach.
@@ -174,13 +240,22 @@ class ThongKeLamSach:
         Ngoai le:
             (khong co)
         """
-        # TODO(TV2): tu viet than ham
-        return ket_qua
+        return {khoa: getattr(self, khoa) for khoa in self.KHOA}
 
     def __repr__(self) -> str:
-        """Vi du ThongKeLamSach(gia_tri_thieu=..., ...)."""
-        # TODO(TV2): tu viet than ham
-        return chuoi
+        """Bieu dien ngan gon bon thong ke lam sach.
+
+        Tham so:
+            (khong co)
+
+        Tra ve:
+            Chuoi ThongKeLamSach(gia_tri_thieu=..., ...).
+
+        Ngoai le:
+            (khong co)
+        """
+        noi_dung = ", ".join(f"{khoa}={so}" for khoa, so in self.thanh_tu_dien().items())
+        return f"ThongKeLamSach({noi_dung})"
 
 
 def lam_sach(df: pd.DataFrame) -> pd.DataFrame:
@@ -212,7 +287,8 @@ def thong_ke_lam_sach(truoc: pd.DataFrame, sau: pd.DataFrame) -> dict[str, int]:
         Tu dien dung bon khoa gia_tri_thieu, ban_ghi_trung, kieu_sai, danh_muc_chuan_hoa.
 
     Ngoai le:
-        ThieuCotError: khi truoc hoac sau thieu cot danh_muc.
+        ThieuCotError: khi truoc thieu danh_muc, trending_date; sau thieu danh_muc.
     """
-    # TODO(TV2): tu viet than ham
+    cau_hinh = CauHinh.tu_tep()
+    thong_ke = ThongKeLamSach(truoc, sau, cau_hinh)
     return thong_ke.thanh_tu_dien()
