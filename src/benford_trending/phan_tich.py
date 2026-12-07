@@ -39,8 +39,12 @@ class MucNhieu:
         phan_vi: float,
         khoang_log10: tuple[float, float],
     ) -> None:
-        # TODO(TV3): gan thuoc tinh kiem_tra, so_lan, seed, muc_phan_vi, khoang_log10, _bo_nho
-        pass
+        self.kiem_tra = kiem_tra
+        self.so_lan = int(so_lan)
+        self.seed = int(seed)
+        self.muc_phan_vi = float(phan_vi)
+        self.khoang_log10 = (float(khoang_log10[0]), float(khoang_log10[1]))
+        self._bo_nho: dict[int, np.ndarray] = {}
 
     def mad_mo_phong(self, n: int) -> np.ndarray:
         """MAD cua so_lan mau, moi mau n so 10^U(a, b); moi n dung lai seed tu dau.
@@ -54,33 +58,59 @@ class MucNhieu:
         Ngoai le:
             ThamSoSaiError: khi n nho hon 1.
         """
-        # TODO(TV3): tu viet than ham
+        if n < 1:
+            raise ThamSoSaiError(f"co mau n phai tu 1 tro len, nhan {n}")
+        if n not in self._bo_nho:
+            rng = np.random.default_rng(self.seed)
+            so_dong_moi_khoi = max(1, self.SO_SO_MOI_KHOI // n)
+            cac_khoi: list[np.ndarray] = []
+            con_lai = self.so_lan
+            while con_lai > 0:
+                so_dong = min(con_lai, so_dong_moi_khoi)
+                cac_khoi.append(self._mad_mot_khoi(rng, so_dong, n))
+                con_lai -= so_dong
+            self._bo_nho[n] = (
+                np.concatenate(cac_khoi)
+                if len(cac_khoi) > 1
+                else (cac_khoi[0] if cac_khoi else np.empty(0, dtype=float))
+            )
         return self._bo_nho[n]
 
     def _mad_mot_khoi(self, rng: np.random.Generator, so_dong: int, n: int) -> np.ndarray:
         """MAD cua so_dong mau, moi mau n so; dem chu so cua ca khoi bang mot lan bincount."""
-        # TODO(TV3): tu viet than ham
-        return mad
+        a, b = self.khoang_log10
+        mang = np.power(10.0, rng.uniform(a, b, size=(so_dong, n)))
+        chu_so = self.kiem_tra.trich_mang(mang)
+
+        cac_chu_so = self.kiem_tra.cac_chu_so
+        k = len(cac_chu_so)
+        chu_so_nho_nhat = int(cac_chu_so[0])
+
+        hang = np.broadcast_to(np.arange(so_dong)[:, None], chu_so.shape)
+        hop_le = chu_so >= 0
+        chi_so = hang[hop_le] * k + (chu_so[hop_le] - chu_so_nho_nhat)
+        dem = np.bincount(chi_so, minlength=so_dong * k).reshape(so_dong, k)
+
+        tong = dem.sum(axis=1, keepdims=True)
+        ty_le_obs = np.where(tong > 0, dem / np.where(tong > 0, tong, 1), 0.0)
+        ky_vong = self.kiem_tra.ty_le_ky_vong.to_numpy(dtype=float)
+        return np.mean(np.abs(ty_le_obs - ky_vong), axis=1)
 
     def phan_vi(self, n: int) -> float:
         """Phan vi muc_phan_vi cua MAD nhieu o co mau n."""
-        # TODO(TV3): tu viet than ham
-        return gia_tri
+        return float(np.quantile(self.mad_mo_phong(n), self.muc_phan_vi))
 
     def trung_vi(self, n: int) -> float:
         """Trung vi cua MAD nhieu o co mau n."""
-        # TODO(TV3): tu viet than ham
-        return gia_tri
+        return float(np.median(self.mad_mo_phong(n)))
 
     def __len__(self) -> int:
         """So co mau n da mo phong va dang nho."""
-        # TODO(TV3): tu viet than ham
-        return so_n
+        return len(self._bo_nho)
 
     def __repr__(self) -> str:
         """Vi du MucNhieu(ChuSoDau(), so_lan=200, da_nho=12)."""
-        # TODO(TV3): tu viet than ham
-        return chuoi
+        return f"MucNhieu({self.kiem_tra!r}, so_lan={self.so_lan}, da_nho={len(self)})"
 
 
 class KetQuaNhom:
