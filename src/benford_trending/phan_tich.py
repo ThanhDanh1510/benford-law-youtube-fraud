@@ -18,6 +18,7 @@ from .lop_co_so import (
     DuLieuRongError,
     KiemTraChuSo,
     ThamSoSaiError,
+    ThieuCotError,
     kiem_tra_cot,
     kiem_tra_khong_rong,
 )
@@ -237,18 +238,89 @@ class MoTaTrending:
     """Mo ta cau truc danh sach trending tung nuoc, dung mot PhanTichBenford de do do lech."""
 
     def __init__(self, phan_tich: PhanTichBenford) -> None:
-        # TODO(TV2): gan thuoc tinh phan_tich, nguong_kenh_quen
-        pass
+        self.phan_tich = phan_tich
+        self.nguong_kenh_quen = phan_tich.cau_hinh["phan_tich"]["nguong_kenh_quen"]
 
     def cac_quoc_gia(self, df: pd.DataFrame) -> list[str]:
-        """Quoc gia co trong df, theo thu tu cua cau hinh roi den nuoc la."""
-        # TODO(TV2): tu viet than ham
-        return cac_nuoc
+        """Lay cac nuoc co trong bang theo thu tu cau hinh.
+
+        Tham so:
+            df: bang da lam sach.
+
+        Tra ve:
+            Danh sach quoc gia, nuoc la xep sau theo thu tu xuat hien.
+
+        Ngoai le:
+            ThieuCotError: khi df thieu quoc_gia.
+        """
+        if "quoc_gia" not in df.columns:
+            raise ThieuCotError("Bang mo ta thieu cot: quoc_gia")
+        cac_quoc_gia = df["quoc_gia"].dropna().unique().tolist()
+        thu_tu = self.phan_tich.cau_hinh["nguon"]["quoc_gia"]
+        cac_nuoc = [nuoc for nuoc in thu_tu if nuoc in cac_quoc_gia]
+        for nuoc in cac_quoc_gia:
+            if nuoc not in cac_nuoc:
+                cac_nuoc.append(nuoc)
+        return cac_nuoc #Đảm bảo các nước có trong cấu hình được xếp theo thứ tự
 
     def cau_truc_quoc_gia(self, df: pd.DataFrame) -> pd.DataFrame:
-        """Moi nuoc: so video, so ngay tren trending, ty le len nhanh, kenh quen, ty so nhieu."""
-        # TODO(TV2): tu viet than ham
-        return bang
+        """Tong hop cau truc trending thanh mot dong cho moi quoc gia.
+
+        Tham so:
+            df: bang da lam sach, giu lich su cac ngay trending.
+
+        Tra ve:
+            Bang b4 theo thu tu quoc gia trong cau hinh.
+
+        Ngoai le:
+            ThieuCotError: khi df thieu cot can de tong hop.
+            DuLieuRongError: khi df khong co dong nao.
+        """
+        cot_so = self.phan_tich.cot_so
+        cot_can_co = [
+            "quoc_gia", "video_id", "trending_date", "publish_time", "channel_title", cot_so,
+        ]
+        cot_thieu = [cot for cot in cot_can_co if cot not in df.columns]
+        if cot_thieu:
+            raise ThieuCotError(f"Bang mo ta thieu cot: {cot_thieu}")
+        if df.empty:
+            raise DuLieuRongError("Bang mo ta khong co dong nao.")
+
+        ngay_dau = self.phan_tich.chon_mot_dong(df, cach="dau") #df mới, thể hiện lần đầu mỗi video xuất hiện trên trending ở từng quốc gia
+        cac_dong = []
+        for nuoc in self.cac_quoc_gia(df):
+            lich_su = df.loc[df["quoc_gia"] == nuoc]
+            bang = ngay_dau.loc[ngay_dau["quoc_gia"] == nuoc]
+            so_ngay = lich_su.groupby("video_id").size() #Số ngày lên trending theo từng video
+            so_video = len(bang)
+
+            video_theo_kenh = bang.groupby("channel_title")["video_id"].nunique() #số video khác nhau trong mỗi channel
+            kenh_quen = video_theo_kenh[video_theo_kenh >= self.nguong_kenh_quen].index
+            thuoc_kenh_quen = bang["channel_title"].isin(kenh_quen) #Series các kênh quen
+            khoang_cach = bang["trending_date"] - bang["publish_time"]
+
+            luot_xem = bang[cot_so]
+            bo_kenh_quen = bang.loc[~thuoc_kenh_quen, cot_so]
+            ty_so = np.nan #tỷ số nhiễu tính từ lượt xem của tất cả video trong nước.
+            ty_so_sau_bo = np.nan #tỷ số nhiễu tính sau khi loại video thuộc các kênh quen.
+            if (luot_xem > 0).any():
+                ty_so = self.phan_tich.ty_so_nhieu(luot_xem) #kết quả là số thực
+            if (bo_kenh_quen > 0).any():
+                ty_so_sau_bo = self.phan_tich.ty_so_nhieu(bo_kenh_quen) #số thực
+
+            cac_dong.append({
+                "quoc_gia": nuoc,
+                "so_video": so_video,
+                "so_ngay_trung_vi": float(so_ngay.median()),
+                "ty_le_len_trong_1_ngay": round(
+                    float((khoang_cach <= pd.Timedelta(days=1)).mean()), 3,
+                ),
+                "so_kenh_quen": len(kenh_quen),
+                "ty_le_video_kenh_quen": round(float(thuoc_kenh_quen.mean()), 3),
+                "ty_so_nhieu": ty_so,
+                "ty_so_bo_kenh_quen": ty_so_sau_bo,
+            })
+        return pd.DataFrame(cac_dong)
 
     def chu_so_1_theo_thang(self, df: pd.DataFrame) -> pd.DataFrame:
         """Phan tram video co chu so dau la 1, dong la thang, cot la quoc gia."""
