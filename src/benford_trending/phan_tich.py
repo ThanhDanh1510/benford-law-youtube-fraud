@@ -343,15 +343,14 @@ class MoTaTrending:
         if df.empty:
             raise DuLieuRongError("Bang mo ta khong co dong nao.")
 
-        ngay_dau = self.phan_tich.chon_mot_dong(df, cach="dau").copy()
-        ngay_dau["thang"] = ngay_dau["trending_date"].dt.strftime("%Y-%m")
-        chu_so = self.phan_tich.chu_so_dau.trich(ngay_dau[cot_so])
+        ngay_dau = self.phan_tich.chon_mot_dong(df, cach="dau")
+        ngay_dau["thang"] = ngay_dau["trending_date"].dt.strftime("%Y-%m") #Chuyển ngày thành chuỗi theo dịnh dạng
+        chu_so = self.phan_tich.chu_so_dau.trich(ngay_dau[cot_so]) #Series chứa chữ số đầu của cot_so
         ngay_dau["chu_so_1"] = (chu_so == 1).astype(float)
 
-        bang = ngay_dau.groupby(["thang", "quoc_gia"])["chu_so_1"].mean().unstack()
+        bang = ngay_dau.groupby(["thang", "quoc_gia"])["chu_so_1"].mean().unstack() #Tính trung bình theo từng quốc gia trong tháng
         bang = bang.reindex(columns=self.cac_quoc_gia(df)).sort_index() * 100
-        bang.index.name = "thang"
-        bang.columns.name = None
+        bang.columns.name = None #Xóa tên chung của trục cột
         return bang
 
 
