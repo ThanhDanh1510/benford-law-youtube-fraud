@@ -125,29 +125,45 @@ class KetQuaNhom:
         pv95_nhieu: float,
         muc_nigrini: str,
     ) -> None:
-        # TODO(TV3): gan thuoc tinh khoa, so_video, mad_dau, mad_hai, pv95_nhieu, muc_nigrini
-        pass
+        self.khoa = dict(khoa)
+        self.so_video = int(so_video)
+        self.mad_dau = float(mad_dau)
+        self.mad_hai = float(mad_hai)
+        self.pv95_nhieu = float(pv95_nhieu)
+        self.muc_nigrini = str(muc_nigrini)
 
     @property
     def ty_so_nhieu(self) -> float:
         """MAD chu so dau chia phan vi 95 cua MAD nhieu; lon hon 1 la lech vuot nhieu."""
-        # TODO(TV3): tu viet than ham
-        return ty_so
+        if self.pv95_nhieu == 0:
+            return float("inf") if self.mad_dau > 0 else 0.0
+        return self.mad_dau / self.pv95_nhieu
 
     def thanh_dong(self) -> dict[str, object]:
         """Mot dong cua bang tong hop: cac cot khoa roi cac cot COT_KET_QUA."""
-        # TODO(TV3): tu viet than ham
+        dong = dict(self.khoa)
+        dong.update(
+            {
+                "so_video": self.so_video,
+                "mad_dau": self.mad_dau,
+                "mad_hai": self.mad_hai,
+                "muc_nigrini": self.muc_nigrini,
+                "pv95_nhieu": self.pv95_nhieu,
+                "ty_so_nhieu": self.ty_so_nhieu,
+            }
+        )
         return dong
 
     def __lt__(self, khac: object) -> bool:
         """Nho hon khi ty so nhieu nho hon, de sorted() xep hang nhom."""
-        # TODO(TV3): tu viet than ham
-        return nho_hon
+        if not isinstance(khac, KetQuaNhom):
+            return NotImplemented
+        return self.ty_so_nhieu < khac.ty_so_nhieu
 
     def __repr__(self) -> str:
         """Vi du KetQuaNhom(DE/Entertainment, n=10846, ty_so=3.20)."""
-        # TODO(TV3): tu viet than ham
-        return chuoi
+        nhan = "/".join(str(v) for v in self.khoa.values())
+        return f"KetQuaNhom({nhan}, n={self.so_video}, ty_so={self.ty_so_nhieu:.2f})"
 
 
 class PhanTichBenford:
