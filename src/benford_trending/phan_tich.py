@@ -175,8 +175,20 @@ class PhanTichBenford:
         chu_so_dau: KiemTraChuSo | None = None,
         chu_so_hai: KiemTraChuSo | None = None,
     ) -> None:
-        # TODO(TV3): gan thuoc tinh cau_hinh, chu_so_dau, chu_so_hai, nhieu, cot_so, khoa_video, nguong
-        pass
+        self.cau_hinh = cau_hinh
+        self.chu_so_dau = chu_so_dau if chu_so_dau is not None else ChuSoDau()
+        self.chu_so_hai = chu_so_hai if chu_so_hai is not None else ChuSoThuHai()
+        self.cot_so = str(cau_hinh["phan_tich.cot_so"])
+        self.khoa_video = list(cau_hinh["phan_tich.khoa_video"])
+        self.nguong = [float(x) for x in cau_hinh["phan_tich.nguong_nigrini"]]
+        khoang = cau_hinh["phan_tich.khoang_log10_mo_phong"]
+        self.nhieu = MucNhieu(
+            kiem_tra=self.chu_so_dau,
+            so_lan=int(cau_hinh["phan_tich.so_lan_mo_phong"]),
+            seed=cau_hinh.seed,
+            phan_vi=float(cau_hinh["phan_tich.phan_vi_nhieu"]),
+            khoang_log10=(float(khoang[0]), float(khoang[1])),
+        )
 
     @staticmethod
     def tinh_mad(quan_sat: pd.Series, ky_vong: pd.Series) -> float:
@@ -192,13 +204,17 @@ class PhanTichBenford:
         Ngoai le:
             (khong co)
         """
-        # TODO(TV3): tu viet than ham
-        return mad
+        return float((quan_sat - ky_vong).abs().mean())
 
     def muc_nigrini(self, mad: float) -> str:
         """Nhan Nigrini cho MAD chu so dau theo ba nguong trong cau hinh."""
-        # TODO(TV3): tu viet than ham
-        return muc
+        if mad < self.nguong[0]:
+            return "phu hop chat"
+        if mad < self.nguong[1]:
+            return "chap nhan duoc"
+        if mad < self.nguong[2]:
+            return "bien"
+        return "khong phu hop"
 
     def chon_mot_dong(self, df: pd.DataFrame, cach: str = "dau") -> pd.DataFrame:
         """Moi video giu dong ngay dau ('dau') hoac ngay cuoi ('cuoi') tren trending.
@@ -214,18 +230,53 @@ class PhanTichBenford:
             ThamSoSaiError: khi cach khong phai 'dau' hay 'cuoi'.
             ThieuCotError: khi df thieu cot khoa video hoac trending_date.
         """
-        # TODO(TV3): tu viet than ham
-        return mot_dong
+        if cach not in ("dau", "cuoi"):
+            raise ThamSoSaiError(f"cach phai la 'dau' hoac 'cuoi', nhan {cach!r}")
+        kiem_tra_cot(df, [*self.khoa_video, "trending_date"], "bang du lieu")
+        sap_xep = df.sort_values("trending_date", kind="mergesort")
+        giu = "first" if cach == "dau" else "last"
+        return sap_xep.drop_duplicates(subset=self.khoa_video, keep=giu)
 
     def ty_so_nhieu(self, so: pd.Series) -> float:
         """Ty so MAD chu so dau / phan vi nhieu cua mot cot so bat ky."""
-        # TODO(TV3): tu viet than ham
-        return ty_so
+        chu_so = self.chu_so_dau.trich(so)
+        if len(chu_so) == 0:
+            raise ThamSoSaiError("khong co gia tri hop le de tinh ty so nhieu")
+        mad = self.tinh_mad(
+            self.chu_so_dau.ty_le_quan_sat(chu_so),
+            self.chu_so_dau.ty_le_ky_vong,
+        )
+        pv = self.nhieu.phan_vi(len(chu_so))
+        return float(mad / pv) if pv > 0 else float("inf")
 
     def danh_gia_nhom(self, so: pd.Series, khoa: dict[str, object]) -> KetQuaNhom | None:
         """KetQuaNhom cua mot nhom; None neu nhom co it hon so_video_toi_thieu so dung duoc."""
-        # TODO(TV3): tu viet than ham
-        return ket_qua
+        chu_so_1 = self.chu_so_dau.trich(so)
+        so_video = len(chu_so_1)
+        if so_video < self.cau_hinh.so_video_toi_thieu:
+            return None
+        mad_dau = self.tinh_mad(
+            self.chu_so_dau.ty_le_quan_sat(chu_so_1),
+            self.chu_so_dau.ty_le_ky_vong,
+        )
+        chu_so_2 = self.chu_so_hai.trich(so)
+        mad_hai = (
+            self.tinh_mad(
+                self.chu_so_hai.ty_le_quan_sat(chu_so_2),
+                self.chu_so_hai.ty_le_ky_vong,
+            )
+            if len(chu_so_2) > 0
+            else 0.0
+        )
+        pv95_nhieu = self.nhieu.phan_vi(so_video)
+        return KetQuaNhom(
+            khoa=khoa,
+            so_video=so_video,
+            mad_dau=mad_dau,
+            mad_hai=mad_hai,
+            pv95_nhieu=pv95_nhieu,
+            muc_nigrini=self.muc_nigrini(mad_dau),
+        )
 
     def tong_hop(self, df: pd.DataFrame, theo: list[str], cach: str = "dau") -> pd.DataFrame:
         """Bang do lech Benford cua tung nhom, xep tu lech nhat den khop nhat.
@@ -242,8 +293,33 @@ class PhanTichBenford:
             DuLieuRongError: khi df rong.
             ThieuCotError: khi mot cot trong theo hoac cot so khong co trong df.
         """
-        # TODO(TV3): tu viet than ham
-        return bang
+        kiem_tra_khong_rong(df, "bang du lieu")
+        if cach not in ("dau", "cuoi"):
+            raise ThamSoSaiError(f"cach phai la 'dau' hoac 'cuoi', nhan {cach!r}")
+        cot_can = list(dict.fromkeys([*theo, self.cot_so, *self.khoa_video, "trending_date"]))
+        kiem_tra_cot(df, cot_can, "bang du lieu")
+
+        mot_dong = self.chon_mot_dong(df, cach=cach)
+        cac_ket_qua: list[KetQuaNhom] = []
+        for gia_tri_khoa, nhom in mot_dong.groupby(theo, sort=False):
+            if not isinstance(gia_tri_khoa, tuple):
+                gia_tri_khoa = (gia_tri_khoa,)
+            khoa = dict(zip(theo, gia_tri_khoa))
+            kq = self.danh_gia_nhom(nhom[self.cot_so], khoa)
+            if kq is not None:
+                cac_ket_qua.append(kq)
+
+        cac_ket_qua.sort(reverse=True)
+        _nhat_ky.info(
+            "tong_hop theo %s (%s): %d nhom du %d video",
+            theo,
+            cach,
+            len(cac_ket_qua),
+            self.cau_hinh.so_video_toi_thieu,
+        )
+        if not cac_ket_qua:
+            return pd.DataFrame(columns=[*theo, *COT_KET_QUA])
+        return pd.DataFrame([kq.thanh_dong() for kq in cac_ket_qua])
 
     def tra_loi(self, df: pd.DataFrame) -> dict[str, object]:
         """Cac con so tra loi cau hoi phan tich.
@@ -258,25 +334,78 @@ class PhanTichBenford:
             DuLieuRongError: khi df rong hoac khong nhom nao du so video toi thieu.
             ThieuCotError: khi df thieu cot nhom hoac cot so.
         """
-        # TODO(TV3): tu viet than ham
-        return ket_qua
+        nhom_theo = list(self.cau_hinh["phan_tich.nhom_theo"])
+        bang_dau = self.tong_hop(df, theo=nhom_theo, cach="dau")
+        if bang_dau.empty:
+            raise DuLieuRongError("khong co nhom nao du so video toi thieu")
+
+        dau_nhat = bang_dau.iloc[0]
+        cuoi_nhat = bang_dau.iloc[-1]
+        ty_so_lech = float(dau_nhat["ty_so_nhieu"])
+        ty_so_khop = float(cuoi_nhat["ty_so_nhieu"])
+
+        nguong_giua = self.nguong[1]
+        bao_dong_gia = int(
+            ((bang_dau["mad_dau"] >= nguong_giua) & (bang_dau["ty_so_nhieu"] <= 1.0)).sum()
+        )
+        bo_sot = int(
+            ((bang_dau["mad_dau"] < nguong_giua) & (bang_dau["ty_so_nhieu"] > 1.0)).sum()
+        )
+
+        bang_qg = self.tong_hop(df, theo=["quoc_gia"], cach="dau")
+        ty_so_cap_ngoai = {
+            str(dong["quoc_gia"]): round(float(dong["ty_so_nhieu"]), 2)
+            for _, dong in bang_qg.iterrows()
+        }
+
+        bang_cuoi = self.tong_hop(df, theo=nhom_theo, cach="cuoi")
+        s_dau = bang_dau.set_index(nhom_theo)["ty_so_nhieu"]
+        s_cuoi = bang_cuoi.set_index(nhom_theo)["ty_so_nhieu"]
+        rho = self.spearman(s_dau, s_cuoi)
+
+        return {
+            "nhom_lech_nhat": self.nhan_nhom(dau_nhat, nhom_theo),
+            "ty_so_lech_nhat": round(ty_so_lech, 2),
+            "mad_lech_nhat": round(float(dau_nhat["mad_dau"]), 4),
+            "so_video_nhom_lech_nhat": int(dau_nhat["so_video"]),
+            "nhom_khop_nhat": self.nhan_nhom(cuoi_nhat, nhom_theo),
+            "ty_so_khop_nhat": round(ty_so_khop, 2),
+            "ty_so_lech_tren_khop": round(ty_so_lech / ty_so_khop, 1) if ty_so_khop > 0 else float("inf"),
+            "so_nhom": int(len(bang_dau)),
+            "so_nhom_vuot_nhieu": int((bang_dau["ty_so_nhieu"] > 1.0).sum()),
+            "so_bao_dong_gia_nigrini": bao_dong_gia,
+            "so_bo_sot_nigrini": bo_sot,
+            "ty_so_nhieu_cap_ngoai": ty_so_cap_ngoai,
+            "spearman_ngay_dau_cuoi": None if np.isnan(rho) else round(float(rho), 2),
+        }
 
     @staticmethod
     def spearman(a: pd.Series, b: pd.Series) -> float:
         """He so Spearman = Pearson cua thu hang; NaN neu duoi 3 cap (khong can scipy)."""
-        # TODO(TV3): tu viet than ham
-        return he_so
+        chung = pd.DataFrame({"a": a, "b": b}).dropna()
+        if len(chung) < 3:
+            return float("nan")
+        return float(chung["a"].rank().corr(chung["b"].rank()))
 
     @staticmethod
     def nhan_nhom(dong: pd.Series, theo: list[str]) -> str:
         """Nhan doc duoc cua mot nhom, vi du 'Science & Technology (DE)'."""
-        # TODO(TV3): tu viet than ham
-        return nhan
+        if "quoc_gia" in theo and len(theo) >= 2:
+            phan_con_lai = " / ".join(str(dong[c]) for c in theo if c != "quoc_gia")
+            return f"{phan_con_lai} ({dong['quoc_gia']})"
+        return " / ".join(str(dong[c]) for c in theo)
 
     def bang_nhieu_nen(self, cac_n: list[int]) -> pd.DataFrame:
         """Trung vi va phan vi nhieu cua MAD chu so dau theo tung co mau n."""
-        # TODO(TV3): tu viet than ham
-        return bang
+        dong = [
+            {
+                "n": int(n),
+                "trung_vi_mad": self.nhieu.trung_vi(int(n)),
+                "pv95_mad": self.nhieu.phan_vi(int(n)),
+            }
+            for n in cac_n
+        ]
+        return pd.DataFrame(dong, columns=["n", "trung_vi_mad", "pv95_mad"])
 
 
 class MoTaTrending:
@@ -317,7 +446,7 @@ def tong_hop(df: pd.DataFrame, theo: list[str]) -> pd.DataFrame:
         ThieuCotError: khi mot ten cot trong `theo` khong co trong df.
         DuLieuRongError: khi df rong.
     """
-    # TODO(TV3): tu viet than ham
+    phan_tich = PhanTichBenford(CauHinh.tu_tep())
     return phan_tich.tong_hop(df, theo)
 
 
@@ -334,5 +463,5 @@ def tra_loi_cau_hoi(df: pd.DataFrame) -> dict[str, object]:
         DuLieuRongError: khi df rong hoac khong nhom nao du so video toi thieu.
         ThieuCotError: khi df thieu cot nhom hoac cot luot xem.
     """
-    # TODO(TV3): tu viet than ham
+    phan_tich = PhanTichBenford(CauHinh.tu_tep())
     return phan_tich.tra_loi(df)
