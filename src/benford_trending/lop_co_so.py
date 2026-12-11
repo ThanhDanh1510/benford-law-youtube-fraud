@@ -53,8 +53,9 @@ def kiem_tra_cot(df: pd.DataFrame, cot: list[str], ten_bang: str) -> None:
     Ngoai le:
         ThieuCotError: khi co it nhat mot cot khong nam trong df.
     """
-    # TODO(TV1): tu viet than ham
-    pass
+    thieu = [c for c in cot if c not in df.columns]
+    if thieu:
+        raise ThieuCotError(f"{ten_bang}: thieu cot {', '.join(thieu)}")
 
 
 def kiem_tra_khong_rong(df: pd.DataFrame, ten_bang: str) -> None:
@@ -70,8 +71,8 @@ def kiem_tra_khong_rong(df: pd.DataFrame, ten_bang: str) -> None:
     Ngoai le:
         DuLieuRongError: khi df rong.
     """
-    # TODO(TV1): tu viet than ham
-    pass
+    if df.empty:
+        raise DuLieuRongError(f"{ten_bang}: bang rong")
 
 
 # ===================================================== nguon du lieu
@@ -81,8 +82,8 @@ class NguonDuLieu(ABC):
     loai = ""
 
     def __init__(self, duong_dan: str | Path, quoc_gia: str) -> None:
-        # TODO(TV1): gan thuoc tinh duong_dan, quoc_gia
-        pass
+        self.duong_dan = Path(duong_dan)
+        self.quoc_gia = quoc_gia
 
     @abstractmethod
     def doc(self) -> pd.DataFrame:
@@ -111,17 +112,21 @@ class NguonDuLieu(ABC):
         Ngoai le:
             (khong co)
         """
-        # TODO(TV1): tu viet than ham
+        thong_tin = {
+            "ten": f"{self.quoc_gia} {self.loai}",
+            "loai": self.duong_dan.suffix.strip("."),
+            "duong_dan": self.duong_dan.as_posix(),
+        }
         return thong_tin
 
     def _kiem_tra_ton_tai(self) -> None:
         """Bao KhongTimThayTepError neu tep cua nguon khong co tren dia."""
-        # TODO(TV1): tu viet than ham
-        pass
+        if not self.duong_dan.is_file():
+            raise KhongTimThayTepError(f"{self.duong_dan.as_posix()}: tep khong ton tai")
 
     def __repr__(self) -> str:
         """Chuoi ngan de ghi nhat ky, vi du NguonCsvTrending('USvideos.csv')."""
-        # TODO(TV1): tu viet than ham
+        chuoi = f"{self.__class__.__name__}('{self.duong_dan.name}')"
         return chuoi
 
 
