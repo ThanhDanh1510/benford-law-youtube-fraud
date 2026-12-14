@@ -1,6 +1,6 @@
 # Từ điển dữ liệu
 
-Miền giá trị đo trên dữ liệu thật của lần chạy tham chiếu ([baseline.md](baseline.md)). Kiểu dữ liệu là kiểu pandas sau khi đọc tệp `.pkl`; lược đồ trước và sau làm sạch có trong [hop_dong.md](hop_dong.md).
+Các số và miền giá trị dưới đây thuộc lần chạy tham chiếu ([baseline.md](baseline.md)); cần đối chiếu lại khi chạy tích hợp hiện tại. Kiểu dữ liệu là kiểu pandas sau khi đọc tệp `.pkl`; lược đồ trước và sau làm sạch có trong [hop_dong.md](hop_dong.md).
 
 ## Bảng sạch `data/processed/bang_sach.pkl`
 
@@ -34,7 +34,7 @@ Miền giá trị đo trên dữ liệu thật của lần chạy tham chiếu (
 | `kieu_sai` | dòng | Trên bảng ghép đã bỏ trùng: số dòng có ít nhất một ô phải ép kiểu, gồm `trending_date` còn là chuỗi, hoặc ô ở `lam_sach.cot_so` khác NaN mà không đọc được thành số | 163.346 |
 | `danh_muc_chuan_hoa` | dòng | Số dòng của bảng sạch có `danh_muc` khác giá trị ở bảng ghép (điền mã thiếu hoặc đổi tên) | 444 |
 
-`kieu_sai` bằng đúng số dòng sạch vì mọi dòng không trùng đều có `trending_date` dạng chuỗi `yy.dd.mm` và không dòng nào bị loại vì hỏng.
+Mỗi dòng sai kiểu chỉ được đếm một lần. Trong bản tham chiếu, mọi dòng không trùng đều có ngày dạng chuỗi và không dòng nào bị loại vì hỏng.
 
 ## Bảng b1 và b2: độ lệch theo nhóm
 
@@ -78,7 +78,7 @@ Miền giá trị đo trên dữ liệu thật của lần chạy tham chiếu (
 
 ## Bảng b5: chữ số 1 theo tháng
 
-`b5_chu_so_1_theo_thang.csv`, 8 dòng. Mức Benford của chữ số 1 là log10(2), khoảng 30,1%.
+`b5_chu_so_1_theo_thang.csv`, 8 dòng theo tham chiếu. Mỗi ô là phần trăm video có chữ số đầu là 1 trên số video có lượt xem hợp lệ từ 1 trở lên; không có lượt xem hợp lệ thì để NaN. Mức Benford của chữ số 1 khoảng 30,1%.
 
 | Cột | Ý nghĩa | Kiểu | Đơn vị | Miền giá trị |
 |---|---|---|---|---|
