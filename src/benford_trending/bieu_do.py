@@ -11,6 +11,7 @@ from pathlib import Path
 
 import numpy as np
 import pandas as pd
+from matplotlib.backends.backend_agg import FigureCanvasAgg
 from matplotlib.figure import Figure
 
 from .cau_hinh import CauHinh
@@ -21,7 +22,19 @@ _nhat_ky = logging.getLogger(__name__)
 
 
 class BoVeBieuDo:
-    """Dung mot PhanTichBenford va mot MoTaTrending de ve nam hinh tu bang da lam sach."""
+    """Ve nam bieu do Benford tu bang da lam sach va luu ra PNG.
+
+    Tham so:
+        phan_tich: doi tuong PhanTichBenford dung tinh do lech va muc nhieu.
+        mo_ta: doi tuong MoTaTrending dung lay quoc gia va chuoi theo thang.
+        dpi: do phan giai anh PNG (tu 150 tro len).
+
+    Tra ve:
+        (khong co)
+
+    Ngoai le:
+        (khong co)
+    """
 
     TEN_HINH = (
         "h1_chu_so_dau_tong_the.png",
@@ -31,9 +44,51 @@ class BoVeBieuDo:
         "h5_ngay_dau_ngay_cuoi.png",
     )
 
+    BANG_MAU = ("#1F77B4", "#FF7F0E", "#D62728", "#2CA02C", "#9467BD", "#8C564B")
+    VMAX_NHIET = 4.0
+
     def __init__(self, phan_tich: PhanTichBenford, mo_ta: MoTaTrending, dpi: int) -> None:
-        # TODO(TV4): gan thuoc tinh phan_tich, mo_ta, dpi
-        pass
+        self.phan_tich = phan_tich
+        self.mo_ta = mo_ta
+        self.dpi = int(dpi)
+
+    def _mau_quoc_gia(self, quoc_gia: str) -> str:
+        """Tra ve ma mau co dinh cho mot quoc gia theo thu tu cau hinh."""
+        cac_nuoc = self.phan_tich.cau_hinh.quoc_gia
+        if quoc_gia in cac_nuoc:
+            vi_tri = cac_nuoc.index(quoc_gia)
+        else:
+            vi_tri = len(cac_nuoc) + sum(ord(ky_tu) for ky_tu in quoc_gia)
+        return self.BANG_MAU[vi_tri % len(self.BANG_MAU)]
+
+    def _thu_tu_quoc_gia(self, cac_gia_tri: pd.Index | list[str]) -> list[str]:
+        """Sap quoc gia theo thu tu trong cau hinh, nuoc la xep sau theo bang chu cai."""
+        co_mat = set(cac_gia_tri)
+        thu_tu = [nuoc for nuoc in self.phan_tich.cau_hinh.quoc_gia if nuoc in co_mat]
+        con_lai = sorted(co_mat - set(thu_tu))
+        return thu_tu + con_lai
+
+    def _cac_co_mau_nhieu(self, bang: pd.DataFrame) -> list[int]:
+        """Tap cac co mau n tang dan de ve duong va vung nhieu lay mau."""
+        kiem_tra_khong_rong(bang, "bang nhom")
+        so_video = bang["so_video"].astype(int)
+        n_min = int(so_video.min())
+        n_max = int(so_video.max())
+        cac_n_san = self.phan_tich.cau_hinh["phan_tich.cac_n_bang_nhieu"]
+        cac_n = set(so_video.to_list())
+        cac_n.update(int(n) for n in cac_n_san if n_min <= int(n) <= n_max)
+        if len(cac_n) < 2:
+            cac_n.add(max(1, int(n_min * 0.85)))
+            cac_n.add(max(n_max + 1, int(n_max * 1.15)))
+        return sorted(cac_n)
+
+    def _luu(self, hinh: Figure, duong_dan: Path) -> Path:
+        """Ghi hinh ra PNG o dpi cua cau hinh roi giai phong bo nho."""
+        FigureCanvasAgg(hinh)
+        hinh.savefig(duong_dan, dpi=self.dpi, bbox_inches="tight")
+        hinh.clear()
+        _nhat_ky.info("Ghi hinh %s (%d dpi)", duong_dan.name, self.dpi)
+        return duong_dan
 
     def ve_tat_ca(self, df: pd.DataFrame, thu_muc_ra: str | Path) -> list[Path]:
         """Tinh bang can thiet mot lan roi ve nam hinh vao thu_muc_ra.
@@ -49,11 +104,6 @@ class BoVeBieuDo:
             DuLieuRongError: khi df rong.
             ThieuCotError: khi df thieu cot can de ve.
         """
-        # TODO(TV4): tu viet than ham
-        return duong_dan
-
-    def _luu(self, hinh: Figure, duong_dan: Path) -> Path:
-        """Ghi hinh ra PNG o dpi cua cau hinh."""
         # TODO(TV4): tu viet than ham
         return duong_dan
 
