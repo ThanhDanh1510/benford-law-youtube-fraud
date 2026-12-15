@@ -74,13 +74,15 @@ class BoVeBieuDo:
 
     def _cac_co_mau_nhieu(self, bang: pd.DataFrame) -> list[int]:
         """Tap cac co mau n tang dan de ve duong va vung nhieu lay mau."""
-        so_video = bang["so_video"].astype(int)
-        n_min = int(so_video.min())
-        n_max = int(so_video.max())
-        cac_n_san = self.phan_tich.cau_hinh["phan_tich.cac_n_bang_nhieu"]
-        cac_n = set(so_video.tolist())
-        cac_n.update(int(n) for n in cac_n_san if n_min <= int(n) <= n_max)
-        if len(cac_n) < 2:
+        cac_n = set(bang["so_video"].astype(int).tolist())
+        n_min, n_max = min(cac_n), max(cac_n)
+        for moc in self.phan_tich.cau_hinh["phan_tich.cac_n_bang_nhieu"]:
+            n = int(moc)
+            if n_min <= n <= n_max:
+                cac_n.add(n)
+
+        # Neu chi co mot co mau, bo sung moc de ve duoc duong nhieu.
+        if len(cac_n) == 1:
             cac_n.add(max(1, int(n_min * 0.85)))
             cac_n.add(max(n_max + 1, int(n_max * 1.15)))
         return sorted(cac_n)
@@ -131,11 +133,10 @@ class BoVeBieuDo:
             self.ve_ban_do_nhiet(bang_dau, theo),
             self.ve_dau_cuoi(bang_dau, bang_cuoi, theo),
         ]
-        duong_dan = [
+        return [
             self._luu(hinh, thu_muc / ten)
             for ten, hinh in zip(self.TEN_HINH, cac_hinh, strict=True)
         ]
-        return duong_dan
 
     def _ve_mot_nuoc_h1(
         self, ax: Axes, mot_dong: pd.DataFrame, nuoc: str
@@ -149,19 +150,12 @@ class BoVeBieuDo:
         quan_sat = kiem_tra.ty_le_quan_sat(kiem_tra.trich(so)) * 100.0
 
         ax.bar(
-            chu_so,
-            quan_sat.values,
-            color=self._mau_quoc_gia(nuoc),
-            alpha=0.78,
-            label="Quan sat",
+            chu_so, quan_sat.values,
+            color=self._mau_quoc_gia(nuoc), alpha=0.78, label="Quan sat",
         )
         ax.plot(
-            chu_so,
-            ky_vong.values,
-            color="#222222",
-            marker="o",
-            linewidth=1.8,
-            label="Chuan Benford",
+            chu_so, ky_vong.values,
+            color="#222222", marker="o", linewidth=1.8, label="Chuan Benford",
         )
         ax.set_title(f"{nuoc} (n = {len(so):,})")
         ax.set_xlabel("Chu so dau")
@@ -190,12 +184,11 @@ class BoVeBieuDo:
 
         hinh = Figure(figsize=(5.5 * so_cot, 3.8 * so_hang))
         luoi = hinh.subplots(so_hang, so_cot, squeeze=False)
-        for chi_so, nuoc in enumerate(cac_nuoc):
-            ax = luoi[chi_so // so_cot][chi_so % so_cot]
+        for ax, nuoc in zip(luoi.flat, cac_nuoc):
             self._ve_mot_nuoc_h1(ax, mot_dong, nuoc)
 
-        for thua in range(len(cac_nuoc), so_hang * so_cot):
-            luoi[thua // so_cot][thua % so_cot].set_visible(False)
+        for ax in luoi.flat[len(cac_nuoc):]:
+            ax.set_visible(False)
 
         hinh.suptitle(
             "Ty le chu so dau cua luot xem ngay dau so voi luat Benford",
@@ -224,19 +217,12 @@ class BoVeBieuDo:
         cac_thang = [str(thang) for thang in bang.index]
         for nuoc in bang.columns:
             ax.plot(
-                cac_thang,
-                bang[nuoc].to_numpy(dtype=float),
-                marker="o",
-                linewidth=1.8,
-                color=self._mau_quoc_gia(str(nuoc)),
-                label=str(nuoc),
+                cac_thang, bang[nuoc].to_numpy(dtype=float),
+                marker="o", linewidth=1.8, color=self._mau_quoc_gia(str(nuoc)), label=str(nuoc),
             )
 
         ax.axhline(
-            muc_benford,
-            color="#222222",
-            linestyle="--",
-            linewidth=1.4,
+            muc_benford, color="#222222", linestyle="--", linewidth=1.4,
             label=f"Benford ({muc_benford:.1f}%)",
         )
         y_min, y_max = self._gioi_han_truc_y_h2(bang, muc_benford)
@@ -286,30 +272,22 @@ class BoVeBieuDo:
         hinh = Figure(figsize=(8.8, 5.2))
         ax = hinh.subplots()
         ax.fill_between(
-            cac_n,
-            0.0,
-            pv_nhieu,
-            color="#B0BEC5",
-            alpha=0.28,
+            cac_n, 0.0, pv_nhieu,
+            color="#B0BEC5", alpha=0.28,
             label=f"Vung nhieu lay mau (<= pv{muc_pv})",
         )
         ax.plot(
-            cac_n,
-            pv_nhieu,
-            color="#455A64",
-            linewidth=1.6,
-            label=f"Phan vi {muc_pv} nhieu",
+            cac_n, pv_nhieu,
+            color="#455A64", linewidth=1.6, label=f"Phan vi {muc_pv} nhieu",
         )
         ax.plot(
-            cac_n,
-            trung_vi,
-            color="#607D8B",
-            linestyle=":",
-            linewidth=1.3,
-            label="Trung vi nhieu",
+            cac_n, trung_vi,
+            color="#607D8B", linestyle=":", linewidth=1.3, label="Trung vi nhieu",
         )
         self._ve_nguong_nigrini(ax)
-        self._ve_diem_nhom_h3(ax, bang)
+        self._ve_diem_nhom(
+            ax, bang, "so_video", "mad_dau", co_diem=45, co_diem_chung=42
+        )
 
         ax.set_xscale("log")
         ax.set_ylim(bottom=0.0)
@@ -341,27 +319,30 @@ class BoVeBieuDo:
                 label=f"Nigrini khong phu hop ({nguong[2]:.3f})",
             )
 
-    def _ve_diem_nhom_h3(self, ax: Axes, bang: pd.DataFrame) -> None:
-        """Ve cac diem nhom theo tung quoc gia cho bieu do h3."""
+    def _ve_diem_nhom(
+        self,
+        ax: Axes,
+        bang: pd.DataFrame,
+        cot_x: str,
+        cot_y: str,
+        *,
+        co_diem: int,
+        co_diem_chung: int,
+    ) -> None:
+        """Ve diem cho h3 va h5. Dung co_diem_chung khi bang khong co cot quoc_gia."""
         if "quoc_gia" not in bang.columns:
             ax.scatter(
-                bang["so_video"],
-                bang["mad_dau"],
-                color=self.BANG_MAU[0],
-                s=42,
-                alpha=0.85,
-                label="Nhom",
+                bang[cot_x], bang[cot_y],
+                color=self.BANG_MAU[0], s=co_diem_chung, alpha=0.85, label="Nhom",
             )
             return
-        for nuoc in self._thu_tu_quoc_gia(bang["quoc_gia"].unique().tolist()):
+
+        cac_nuoc = self._thu_tu_quoc_gia(bang["quoc_gia"].unique().tolist())
+        for nuoc in cac_nuoc:
             nhom = bang.loc[bang["quoc_gia"] == nuoc]
             ax.scatter(
-                nhom["so_video"],
-                nhom["mad_dau"],
-                color=self._mau_quoc_gia(nuoc),
-                s=45,
-                alpha=0.88,
-                label=nuoc,
+                nhom[cot_x], nhom[cot_y],
+                color=self._mau_quoc_gia(nuoc), s=co_diem, alpha=0.88, label=nuoc,
             )
 
     def _tao_ma_tran_nhiet(
@@ -399,35 +380,27 @@ class BoVeBieuDo:
 
         hinh = Figure(figsize=(max(6.4, 1.45 * so_cot + 3.0), max(4.5, 0.45 * so_hang + 1.8)))
         ax = hinh.subplots()
-        bang_mau = colormaps["YlOrRd"].copy()
-        bang_mau.set_bad("#ECEFF1")
+        bang_mau = colormaps["YlOrRd"].with_extremes(bad="#ECEFF1")
         anh = ax.imshow(
             mang, cmap=bang_mau, aspect="auto", vmin=0.0, vmax=self.VMAX_NHIET
         )
         thanh_mau = hinh.colorbar(anh, ax=ax)
         thanh_mau.set_label("Ty so nhieu (MAD / pv95, lan)")
 
-        for hang in range(so_hang):
-            for cot in range(so_cot):
-                gia_tri = mang[hang, cot]
+        for hang, dong in enumerate(mang):
+            for cot, gia_tri in enumerate(dong):
                 if np.isnan(gia_tri):
                     ax.text(cot, hang, "-", ha="center", va="center", color="#607D8B")
-                else:
-                    mau_chu = "white" if gia_tri >= self.VMAX_NHIET * 0.6 else "#1A1A1A"
-                    ax.text(
-                        cot,
-                        hang,
-                        f"{gia_tri:.2f}",
-                        ha="center",
-                        va="center",
-                        color=mau_chu,
-                        fontsize=8.5,
-                    )
+                    continue
 
-        ax.set_xticks(range(so_cot))
-        ax.set_xticklabels([str(c) for c in ma_tran.columns])
-        ax.set_yticks(range(so_hang))
-        ax.set_yticklabels([str(r) for r in ma_tran.index])
+                mau_chu = "white" if gia_tri >= self.VMAX_NHIET * 0.6 else "#1A1A1A"
+                ax.text(
+                    cot, hang, f"{gia_tri:.2f}",
+                    ha="center", va="center", color=mau_chu, fontsize=8.5,
+                )
+
+        ax.set_xticks(range(so_cot), labels=[str(c) for c in ma_tran.columns])
+        ax.set_yticks(range(so_hang), labels=[str(r) for r in ma_tran.index])
         ax.set_xlabel("Quoc gia (o '-' la nhom chua du so video toi thieu)")
         ax.set_ylabel("Danh muc")
         ax.set_title("Ban do nhiet ty so nhieu theo danh muc va quoc gia")
@@ -460,20 +433,19 @@ class BoVeBieuDo:
 
         hinh = Figure(figsize=(7.0, 5.6))
         ax = hinh.subplots()
-        self._ve_diem_dau_cuoi(ax, ghep)
+        self._ve_diem_nhom(
+            ax, ghep, "ty_so_nhieu_dau", "ty_so_nhieu_cuoi", co_diem=48, co_diem_chung=45
+        )
 
         if not ghep.empty:
             lon_nhat = float(
                 max(ghep["ty_so_nhieu_dau"].max(), ghep["ty_so_nhieu_cuoi"].max())
             )
             gioi_han = max(1.2, lon_nhat * 1.08)
+            duong_cheo = [0.0, gioi_han]
             ax.plot(
-                [0.0, gioi_han],
-                [0.0, gioi_han],
-                color="#455A64",
-                linestyle="--",
-                linewidth=1.3,
-                label="Duong y = x",
+                duong_cheo, duong_cheo,
+                color="#455A64", linestyle="--", linewidth=1.3, label="Duong y = x",
             )
             ax.set_xlim(0.0, gioi_han)
             ax.set_ylim(0.0, gioi_han)
@@ -488,29 +460,6 @@ class BoVeBieuDo:
         ax.legend(frameon=False)
         hinh.tight_layout()
         return hinh
-
-    def _ve_diem_dau_cuoi(self, ax: Axes, ghep: pd.DataFrame) -> None:
-        """Ve cac diem ngay dau - ngay cuoi theo tung quoc gia cho bieu do h5."""
-        if "quoc_gia" not in ghep.columns:
-            ax.scatter(
-                ghep["ty_so_nhieu_dau"],
-                ghep["ty_so_nhieu_cuoi"],
-                color=self.BANG_MAU[0],
-                s=45,
-                alpha=0.85,
-                label="Nhom",
-            )
-            return
-        for nuoc in self._thu_tu_quoc_gia(ghep["quoc_gia"].unique().tolist()):
-            nhom = ghep.loc[ghep["quoc_gia"] == nuoc]
-            ax.scatter(
-                nhom["ty_so_nhieu_dau"],
-                nhom["ty_so_nhieu_cuoi"],
-                color=self._mau_quoc_gia(nuoc),
-                s=48,
-                alpha=0.88,
-                label=nuoc,
-            )
 
 
 def ve_bieu_do(df: pd.DataFrame, thu_muc_ra: str | Path) -> list[Path]:
