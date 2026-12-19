@@ -1,6 +1,6 @@
 # Dấu vân tay Benford trên YouTube Trending
 
-Đồ án cuối kỳ MTH10605 (Python cho Khoa học Dữ liệu), nhóm 00. Tài liệu chi tiết nằm trong [`tai_lieu/`](tai_lieu/): [kiến trúc](tai_lieu/kien_truc.md), [hợp đồng giao diện](tai_lieu/hop_dong.md), [từ điển dữ liệu](tai_lieu/tu_dien_du_lieu.md), [kiểm thử](tai_lieu/kiem_thu.md), [quy ước](tai_lieu/quy_uoc.md), [chia việc](tai_lieu/chia_viec.md), [số liệu tham chiếu](tai_lieu/baseline.md).
+Đồ án cuối kỳ MTH10605 (Python cho Khoa học Dữ liệu), nhóm 00. Tài liệu nằm trong `tai_lieu/`: [báo cáo](tai_lieu/BAO_CAO.pdf), [trình chiếu](tai_lieu/SLIDE.pdf), [từ điển dữ liệu](tai_lieu/tu_dien_du_lieu.md).
 
 ## Cau hoi phan tich
 
@@ -47,7 +47,7 @@ python chay.py --giai-doan tat-ca
 pytest -q
 ```
 
-Lệnh `tat-ca` in lần lượt `[xong] nap`, `[xong] lam-sach`, `[xong] phan-tich`, `[xong] bieu-do` và mất khoảng 75 giây trên máy phát triển. Có thể chạy từng giai đoạn bằng `--giai-doan nap|lam-sach|phan-tich|bieu-do`, mỗi giai đoạn đọc kết quả trung gian của giai đoạn trước. Tệp cấu hình khác truyền qua `--cau-hinh <tep.yaml>`. `pytest -q` chỉ dùng dữ liệu nhỏ trong `tests/du_lieu_mau/`, không cần `data/`.
+Lệnh `tat-ca` in lần lượt `[xong] nap`, `[xong] lam-sach`, `[xong] phan-tich`, `[xong] bieu-do` và mất hơn một phút trên máy phát triển. Có thể chạy từng giai đoạn bằng `--giai-doan nap|lam-sach|phan-tich|bieu-do`, mỗi giai đoạn đọc kết quả trung gian của giai đoạn trước. Tệp cấu hình khác truyền qua `--cau-hinh <tep.yaml>`. `pytest -q` chỉ dùng dữ liệu nhỏ trong `tests/du_lieu_mau/`, không cần `data/`.
 
 Hai notebook trong `notebooks/` đã lưu sẵn kết quả: `1.0` khảo sát dữ liệu thô trước khi làm sạch, `2.0` khám phá dữ liệu sau khi làm sạch. Muốn chạy lại, cài thêm `jupyter`; notebook `2.0` cần chạy lệnh `tat-ca` trước.
 
@@ -75,10 +75,10 @@ nhom00_benford_trending/
 |   |-- 1.0-khao-sat-ban-dau.ipynb       # EDA truoc khi lam sach
 |   `-- 2.0-kham-pha-sau-lam-sach.ipynb  # EDA sau khi lam sach
 |-- ket_qua/                     # hinh/ (5 png), bang/ (5 csv), tom_tat.json, nhat_ky.log
-`-- tai_lieu/                    # BAO_CAO.pdf, SLIDE.pdf, tu_dien_du_lieu.md va tai lieu nhom
+`-- tai_lieu/                    # BAO_CAO.pdf, SLIDE.pdf, tu_dien_du_lieu.md
 ```
 
-`data/interim`, `data/processed` và `ket_qua` đều sinh ra từ mã; xoá ba thư mục này rồi chạy `tat-ca` sẽ tạo lại đủ. Luồng dữ liệu giữa các giai đoạn có trong [`tai_lieu/kien_truc.md`](tai_lieu/kien_truc.md).
+`data/interim`, `data/processed` và `ket_qua` đều sinh ra từ mã; xoá ba thư mục này rồi chạy `tat-ca` sẽ tạo lại đủ. Dữ liệu đi một chiều: `nap` đọc `raw` và ghi `interim`, `lam-sach` ghi `processed`, `phan-tich` và `bieu-do` ghi `ket_qua`.
 
 ## Danh sach lop
 
@@ -107,7 +107,7 @@ nhom00_benford_trending/
 | `BoVeBieuDo` | `bieu_do.py` | Vẽ năm hình kết quả và ghi PNG vào thư mục chỉ định. |
 | `ChuongTrinh` | `chay.py` | Chạy từng giai đoạn, ghi tệp trung gian và `tom_tat.json`. |
 
-Sơ đồ quan hệ và bảng đối chiếu yêu cầu thiết kế lớp có trong [`tai_lieu/kien_truc.md`](tai_lieu/kien_truc.md).
+Sơ đồ quan hệ giữa các lớp và lý do thiết kế nằm ở mục 4 của [báo cáo](tai_lieu/BAO_CAO.pdf).
 
 ## Quyet dinh lam sach du lieu
 
@@ -151,6 +151,6 @@ Cộng báo động giả và bỏ sót, ngưỡng Nigrini kết luận sai 13 t
 | Hệ điều hành đã chạy thử | Windows 11 (64 bit) |
 | Python | 3.12.10 |
 | Thư viện chính | pandas 3.1.2, numpy 2.5.5, matplotlib 3.11.2, PyYAML 6.0.4, pytest 9.2.0 (đủ danh sách ghim trong `requirements.txt`) |
-| Thời gian `tat-ca` | khoảng 75 giây (xem `thoi_gian_chay_giay` trong `tom_tat.json`) |
+| Thời gian `tat-ca` | hơn một phút (xem `thoi_gian_chay_giay` trong `tom_tat.json`) |
 | `pytest -q` | 23 ca qua hết trong khoảng 10 giây |
 | Tái lập | Chạy hai lần cho bảng và hình giống nhau từng byte; `data/raw` giữ nguyên mã băm |
