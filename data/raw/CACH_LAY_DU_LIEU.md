@@ -1,6 +1,6 @@
 # Cách lấy dữ liệu thô
 
-Dữ liệu thô nặng khoảng 241 MB, vượt mức 200 MB của mục 7, nên kho chỉ giữ tệp này. Tải bộ [Trending YouTube Video Statistics](https://www.kaggle.com/datasets/datasnaek/youtube-new) (Kaggle, tác giả datasnaek, giấy phép CC0-1.0), lấy 8 tệp dưới đây và đặt vào `data/raw/`. Không mở các tệp này bằng Excel rồi lưu lại.
+Tám tệp dữ liệu thô (khoảng 241 MB) đã nằm sẵn trong thư mục này, tải kho về là dùng được. Phần dưới ghi lại nguồn và mã băm để kiểm tra, hoặc để tải lại khi cần. Nguồn là bộ [Trending YouTube Video Statistics](https://www.kaggle.com/datasets/datasnaek/youtube-new) (Kaggle, tác giả datasnaek, giấy phép CC0-1.0). Không mở các tệp này bằng Excel rồi lưu lại.
 
 ```
 kaggle datasets download datasnaek/youtube-new -f USvideos.csv -p data/raw

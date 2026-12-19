@@ -1,7 +1,7 @@
-# Du lieu: chi giu cau truc thu muc va huong dan lay du lieu
+# Du lieu: kho giu du lieu tho trong data/raw, khong giu tep trung gian sinh ra tu ma
 data/*/*
 !data/*/.gitkeep
-!data/raw/CACH_LAY_DU_LIEU.md
+!data/raw/*
 # Moi truong va tep sinh ra
 .venv/
 __pycache__/

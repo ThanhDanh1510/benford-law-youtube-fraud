@@ -1,0 +1,5 @@
+# Giu nguyen tung byte cua du lieu tho de ma bam SHA-256 khong doi
+data/raw/* -text
+# Tep nhi phan, khong doi ky tu xuong dong
+*.pdf binary
+*.png binary

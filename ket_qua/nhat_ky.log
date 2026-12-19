@@ -1,0 +1,44 @@
+2026-12-19 10:53:20,984 INFO chay: bat dau giai doan nap
+2026-12-19 10:53:21,369 INFO benford_trending.nap: doc CAvideos.csv: 40881 dong, 13 cot
+2026-12-19 10:53:21,827 INFO benford_trending.nap: doc DEvideos.csv: 40840 dong, 13 cot
+2026-12-19 10:53:22,258 INFO benford_trending.nap: doc FRvideos.csv: 40724 dong, 13 cot
+2026-12-19 10:53:22,547 INFO benford_trending.nap: doc USvideos.csv: 40949 dong, 13 cot
+2026-12-19 10:53:22,561 INFO benford_trending.nap: doc CA_category_id.json: 31 danh muc
+2026-12-19 10:53:22,564 INFO benford_trending.nap: doc DE_category_id.json: 31 danh muc
+2026-12-19 10:53:22,565 INFO benford_trending.nap: doc FR_category_id.json: 31 danh muc
+2026-12-19 10:53:22,566 INFO benford_trending.nap: doc US_category_id.json: 32 danh muc
+2026-12-19 10:53:22,615 WARNING benford_trending.nap: khoa khong khop: DE category_id=29, 256 dong
+2026-12-19 10:53:22,615 WARNING benford_trending.nap: khoa khong khop: FR category_id=29, 114 dong
+2026-12-19 10:53:22,615 WARNING benford_trending.nap: khoa khong khop: CA category_id=29, 74 dong
+2026-12-19 10:53:22,615 INFO benford_trending.nap: ghep 8 nguon: 163394 dong vao, 163394 dong ra, 444 dong khong khop danh muc
+2026-12-19 10:53:22,719 INFO chay: nap: BoNapDuLieu(4 csv, 4 json), 163394 dong ra, ghi data/interim/bang_ghep.pkl
+2026-12-19 10:53:22,728 INFO chay: bat dau giai doan lam-sach
+2026-12-19 10:53:23,618 INFO chay: lam sach: 163394 dong vao, 163346 dong ra, 48 dong bi loai; ThongKeLamSach(gia_tri_thieu=6796, ban_ghi_trung=48, kieu_sai=163346, danh_muc_chuan_hoa=444)
+2026-12-19 10:53:23,749 INFO chay: bat dau giai doan phan-tich
+2026-12-19 10:53:38,771 INFO benford_trending.phan_tich: tong_hop theo ['quoc_gia', 'danh_muc'] (dau): 44 nhom du 300 video
+2026-12-19 10:53:50,999 INFO benford_trending.phan_tich: tong_hop theo ['quoc_gia', 'danh_muc'] (cuoi): 44 nhom du 300 video
+2026-12-19 10:54:20,564 INFO chay: ghi bang b1_do_lech_theo_nhom_ngay_dau.csv: 44 dong
+2026-12-19 10:54:20,565 INFO chay: ghi bang b2_do_lech_theo_nhom_ngay_cuoi.csv: 44 dong
+2026-12-19 10:54:20,566 INFO chay: ghi bang b3_muc_nhieu_theo_co_mau.csv: 7 dong
+2026-12-19 10:54:20,567 INFO chay: ghi bang b4_cau_truc_quoc_gia.csv: 4 dong
+2026-12-19 10:54:20,568 INFO chay: ghi bang b5_chu_so_1_theo_thang.csv: 8 dong
+2026-12-19 10:54:20,855 INFO benford_trending.phan_tich: tong_hop theo ['quoc_gia', 'danh_muc'] (dau): 44 nhom du 300 video
+2026-12-19 10:54:21,000 INFO benford_trending.phan_tich: tong_hop theo ['quoc_gia'] (dau): 4 nhom du 300 video
+2026-12-19 10:54:21,234 INFO benford_trending.phan_tich: tong_hop theo ['quoc_gia', 'danh_muc'] (cuoi): 44 nhom du 300 video
+2026-12-19 10:54:21,283 INFO chay: bat dau giai doan bieu-do
+2026-12-19 10:54:21,540 INFO benford_trending.phan_tich: tong_hop theo ['quoc_gia', 'danh_muc'] (dau): 44 nhom du 300 video
+2026-12-19 10:54:21,767 INFO benford_trending.phan_tich: tong_hop theo ['quoc_gia', 'danh_muc'] (cuoi): 44 nhom du 300 video
+2026-12-19 10:54:22,429 INFO matplotlib.category: Using categorical units to plot a list of strings that are all parsable as floats or dates. If these strings should be plotted as numbers, cast to the appropriate data type before plotting.
+2026-12-19 10:54:22,430 INFO matplotlib.category: Using categorical units to plot a list of strings that are all parsable as floats or dates. If these strings should be plotted as numbers, cast to the appropriate data type before plotting.
+2026-12-19 10:54:22,431 INFO matplotlib.category: Using categorical units to plot a list of strings that are all parsable as floats or dates. If these strings should be plotted as numbers, cast to the appropriate data type before plotting.
+2026-12-19 10:54:22,432 INFO matplotlib.category: Using categorical units to plot a list of strings that are all parsable as floats or dates. If these strings should be plotted as numbers, cast to the appropriate data type before plotting.
+2026-12-19 10:54:22,432 INFO matplotlib.category: Using categorical units to plot a list of strings that are all parsable as floats or dates. If these strings should be plotted as numbers, cast to the appropriate data type before plotting.
+2026-12-19 10:54:22,433 INFO matplotlib.category: Using categorical units to plot a list of strings that are all parsable as floats or dates. If these strings should be plotted as numbers, cast to the appropriate data type before plotting.
+2026-12-19 10:54:22,434 INFO matplotlib.category: Using categorical units to plot a list of strings that are all parsable as floats or dates. If these strings should be plotted as numbers, cast to the appropriate data type before plotting.
+2026-12-19 10:54:22,434 INFO matplotlib.category: Using categorical units to plot a list of strings that are all parsable as floats or dates. If these strings should be plotted as numbers, cast to the appropriate data type before plotting.
+2026-12-19 10:54:23,322 INFO benford_trending.bieu_do: ghi hinh h1_chu_so_dau_tong_the.png (150 dpi)
+2026-12-19 10:54:23,531 INFO benford_trending.bieu_do: ghi hinh h2_chu_so_1_theo_thang.png (150 dpi)
+2026-12-19 10:54:23,831 INFO benford_trending.bieu_do: ghi hinh h3_bay_nhieu_lay_mau.png (150 dpi)
+2026-12-19 10:54:24,244 INFO benford_trending.bieu_do: ghi hinh h4_ty_so_nhieu_quoc_gia_danh_muc.png (150 dpi)
+2026-12-19 10:54:24,451 INFO benford_trending.bieu_do: ghi hinh h5_ngay_dau_ngay_cuoi.png (150 dpi)
+2026-12-19 10:54:24,451 INFO chay: bieu do: 5 hinh
