@@ -13,14 +13,8 @@ import pandas as pd
 
 from .cau_hinh import CauHinh
 from .lop_co_so import (
-    ChuSoDau,
-    ChuSoThuHai,
-    DuLieuRongError,
-    KiemTraChuSo,
-    ThamSoSaiError,
-    ThieuCotError,
-    kiem_tra_cot,
-    kiem_tra_khong_rong,
+    ChuSoDau, ChuSoThuHai, DuLieuRongError, KiemTraChuSo,
+    ThamSoSaiError, ThieuCotError, kiem_tra_cot, kiem_tra_khong_rong,
 )
 
 _nhat_ky = logging.getLogger(__name__)
@@ -33,16 +27,11 @@ class MucNhieu:
     SO_SO_MOI_KHOI = 2_000_000
 
     def __init__(
-        self,
-        kiem_tra: KiemTraChuSo,
-        so_lan: int,
-        seed: int,
-        phan_vi: float,
-        khoang_log10: tuple[float, float],
+        self, kiem_tra: KiemTraChuSo, so_lan: int, seed: int,
+        phan_vi: float, khoang_log10: tuple[float, float],
     ) -> None:
         self.kiem_tra = kiem_tra
-        self.so_lan = int(so_lan)
-        self.seed = int(seed)
+        self.so_lan, self.seed = int(so_lan), int(seed)
         self.muc_phan_vi = float(phan_vi)
         self.khoang_log10 = (float(khoang_log10[0]), float(khoang_log10[1]))
         self._bo_nho: dict[int, np.ndarray] = {}
@@ -61,39 +50,29 @@ class MucNhieu:
         """
         if n < 1:
             raise ThamSoSaiError(f"co mau n phai tu 1 tro len, nhan {n}")
-        if n not in self._bo_nho:
-            rng = np.random.default_rng(self.seed)
-            so_dong_moi_khoi = max(1, self.SO_SO_MOI_KHOI // n)
-            cac_khoi: list[np.ndarray] = []
-            con_lai = self.so_lan
-            while con_lai > 0:
-                so_dong = min(con_lai, so_dong_moi_khoi)
-                cac_khoi.append(self._mad_mot_khoi(rng, so_dong, n))
-                con_lai -= so_dong
-            self._bo_nho[n] = (
-                np.concatenate(cac_khoi)
-                if len(cac_khoi) > 1
-                else (cac_khoi[0] if cac_khoi else np.empty(0, dtype=float))
-            )
+        if n in self._bo_nho:
+            return self._bo_nho[n]
+        rng = np.random.default_rng(self.seed)
+        buoc = max(1, self.SO_SO_MOI_KHOI // n)
+        cac_khoi = [
+            self._mad_mot_khoi(rng, min(buoc, self.so_lan - i), n)
+            for i in range(0, self.so_lan, buoc)
+        ]
+        self._bo_nho[n] = np.concatenate(cac_khoi) if cac_khoi else np.empty(0, dtype=float)
         return self._bo_nho[n]
 
     def _mad_mot_khoi(self, rng: np.random.Generator, so_dong: int, n: int) -> np.ndarray:
         """MAD cua so_dong mau, moi mau n so; dem chu so cua ca khoi bang mot lan bincount."""
         a, b = self.khoang_log10
-        mang = np.power(10.0, rng.uniform(a, b, size=(so_dong, n)))
-        chu_so = self.kiem_tra.trich_mang(mang)
-
+        chu_so = self.kiem_tra.trich_mang(np.power(10.0, rng.uniform(a, b, size=(so_dong, n))))
         cac_chu_so = self.kiem_tra.cac_chu_so
         k = len(cac_chu_so)
-        chu_so_nho_nhat = int(cac_chu_so[0])
-
         hang = np.broadcast_to(np.arange(so_dong)[:, None], chu_so.shape)
         hop_le = chu_so >= 0
-        chi_so = hang[hop_le] * k + (chu_so[hop_le] - chu_so_nho_nhat)
+        chi_so = hang[hop_le] * k + (chu_so[hop_le] - int(cac_chu_so[0]))
         dem = np.bincount(chi_so, minlength=so_dong * k).reshape(so_dong, k)
-
         tong = dem.sum(axis=1, keepdims=True)
-        ty_le_obs = np.where(tong > 0, dem / np.where(tong > 0, tong, 1), 0.0)
+        ty_le_obs = np.divide(dem, tong, out=np.zeros_like(dem, dtype=float), where=tong > 0)
         ky_vong = self.kiem_tra.ty_le_ky_vong.to_numpy(dtype=float)
         return np.mean(np.abs(ty_le_obs - ky_vong), axis=1)
 
@@ -118,18 +97,12 @@ class KetQuaNhom:
     """Do lech Benford cua mot nhom; hai ket qua so sanh voi nhau theo ty so nhieu."""
 
     def __init__(
-        self,
-        khoa: dict[str, object],
-        so_video: int,
-        mad_dau: float,
-        mad_hai: float,
-        pv95_nhieu: float,
-        muc_nigrini: str,
+        self, khoa: dict[str, object], so_video: int, mad_dau: float,
+        mad_hai: float, pv95_nhieu: float, muc_nigrini: str,
     ) -> None:
         self.khoa = dict(khoa)
         self.so_video = int(so_video)
-        self.mad_dau = float(mad_dau)
-        self.mad_hai = float(mad_hai)
+        self.mad_dau, self.mad_hai = float(mad_dau), float(mad_hai)
         self.pv95_nhieu = float(pv95_nhieu)
         self.muc_nigrini = str(muc_nigrini)
 
@@ -142,18 +115,12 @@ class KetQuaNhom:
 
     def thanh_dong(self) -> dict[str, object]:
         """Mot dong cua bang tong hop: cac cot khoa roi cac cot COT_KET_QUA."""
-        dong = dict(self.khoa)
-        dong.update(
-            {
-                "so_video": self.so_video,
-                "mad_dau": self.mad_dau,
-                "mad_hai": self.mad_hai,
-                "muc_nigrini": self.muc_nigrini,
-                "pv95_nhieu": self.pv95_nhieu,
-                "ty_so_nhieu": self.ty_so_nhieu,
-            }
-        )
-        return dong
+        return {
+            **self.khoa,
+            "so_video": self.so_video, "mad_dau": self.mad_dau, "mad_hai": self.mad_hai,
+            "muc_nigrini": self.muc_nigrini, "pv95_nhieu": self.pv95_nhieu,
+            "ty_so_nhieu": self.ty_so_nhieu,
+        }
 
     def __lt__(self, khac: object) -> bool:
         """Nho hon khi ty so nhieu nho hon, de sorted() xep hang nhom."""
@@ -171,10 +138,8 @@ class PhanTichBenford:
     """Chon mot dong moi video, do lech Benford tung nhom so voi muc nhieu, va tra loi cau hoi."""
 
     def __init__(
-        self,
-        cau_hinh: CauHinh,
-        chu_so_dau: KiemTraChuSo | None = None,
-        chu_so_hai: KiemTraChuSo | None = None,
+        self, cau_hinh: CauHinh,
+        chu_so_dau: KiemTraChuSo | None = None, chu_so_hai: KiemTraChuSo | None = None,
     ) -> None:
         self.cau_hinh = cau_hinh
         self.chu_so_dau = chu_so_dau if chu_so_dau is not None else ChuSoDau()
@@ -184,11 +149,8 @@ class PhanTichBenford:
         self.nguong = [float(x) for x in cau_hinh["phan_tich.nguong_nigrini"]]
         khoang = cau_hinh["phan_tich.khoang_log10_mo_phong"]
         self.nhieu = MucNhieu(
-            kiem_tra=self.chu_so_dau,
-            so_lan=int(cau_hinh["phan_tich.so_lan_mo_phong"]),
-            seed=cau_hinh.seed,
-            phan_vi=float(cau_hinh["phan_tich.phan_vi_nhieu"]),
-            khoang_log10=(float(khoang[0]), float(khoang[1])),
+            self.chu_so_dau, int(cau_hinh["phan_tich.so_lan_mo_phong"]), cau_hinh.seed,
+            float(cau_hinh["phan_tich.phan_vi_nhieu"]), (float(khoang[0]), float(khoang[1])),
         )
 
     @staticmethod
@@ -207,14 +169,15 @@ class PhanTichBenford:
         """
         return float((quan_sat - ky_vong).abs().mean())
 
+    def _mad_tu_chu_so(self, kiem_tra: KiemTraChuSo, chu_so: pd.Series) -> float:
+        """Tinh MAD giua ty le quan sat cua chu_so va ty le ky vong cua kiem_tra."""
+        return self.tinh_mad(kiem_tra.ty_le_quan_sat(chu_so), kiem_tra.ty_le_ky_vong)
+
     def muc_nigrini(self, mad: float) -> str:
         """Nhan Nigrini cho MAD chu so dau theo ba nguong trong cau hinh."""
-        if mad < self.nguong[0]:
-            return "phu hop chat"
-        if mad < self.nguong[1]:
-            return "chap nhan duoc"
-        if mad < self.nguong[2]:
-            return "bien"
+        for moc, nhan in zip(self.nguong, ("phu hop chat", "chap nhan duoc", "bien")):
+            if mad < moc:
+                return nhan
         return "khong phu hop"
 
     def chon_mot_dong(self, df: pd.DataFrame, cach: str = "dau") -> pd.DataFrame:
@@ -241,12 +204,9 @@ class PhanTichBenford:
     def ty_so_nhieu(self, so: pd.Series) -> float:
         """Ty so MAD chu so dau / phan vi nhieu cua mot cot so bat ky."""
         chu_so = self.chu_so_dau.trich(so)
-        if len(chu_so) == 0:
+        if chu_so.empty:
             raise ThamSoSaiError("khong co gia tri hop le de tinh ty so nhieu")
-        mad = self.tinh_mad(
-            self.chu_so_dau.ty_le_quan_sat(chu_so),
-            self.chu_so_dau.ty_le_ky_vong,
-        )
+        mad = self._mad_tu_chu_so(self.chu_so_dau, chu_so)
         pv = self.nhieu.phan_vi(len(chu_so))
         return float(mad / pv) if pv > 0 else float("inf")
 
@@ -256,27 +216,12 @@ class PhanTichBenford:
         so_video = len(chu_so_1)
         if so_video < self.cau_hinh.so_video_toi_thieu:
             return None
-        mad_dau = self.tinh_mad(
-            self.chu_so_dau.ty_le_quan_sat(chu_so_1),
-            self.chu_so_dau.ty_le_ky_vong,
-        )
+        mad_dau = self._mad_tu_chu_so(self.chu_so_dau, chu_so_1)
         chu_so_2 = self.chu_so_hai.trich(so)
-        mad_hai = (
-            self.tinh_mad(
-                self.chu_so_hai.ty_le_quan_sat(chu_so_2),
-                self.chu_so_hai.ty_le_ky_vong,
-            )
-            if len(chu_so_2) > 0
-            else 0.0
-        )
-        pv95_nhieu = self.nhieu.phan_vi(so_video)
+        mad_hai = self._mad_tu_chu_so(self.chu_so_hai, chu_so_2) if len(chu_so_2) > 0 else 0.0
         return KetQuaNhom(
-            khoa=khoa,
-            so_video=so_video,
-            mad_dau=mad_dau,
-            mad_hai=mad_hai,
-            pv95_nhieu=pv95_nhieu,
-            muc_nigrini=self.muc_nigrini(mad_dau),
+            khoa=khoa, so_video=so_video, mad_dau=mad_dau, mad_hai=mad_hai,
+            pv95_nhieu=self.nhieu.phan_vi(so_video), muc_nigrini=self.muc_nigrini(mad_dau),
         )
 
     def tong_hop(self, df: pd.DataFrame, theo: list[str], cach: str = "dau") -> pd.DataFrame:
@@ -299,24 +244,17 @@ class PhanTichBenford:
             raise ThamSoSaiError(f"cach phai la 'dau' hoac 'cuoi', nhan {cach!r}")
         cot_can = list(dict.fromkeys([*theo, self.cot_so, *self.khoa_video, "trending_date"]))
         kiem_tra_cot(df, cot_can, "bang du lieu")
-
         mot_dong = self.chon_mot_dong(df, cach=cach)
         cac_ket_qua: list[KetQuaNhom] = []
-        for gia_tri_khoa, nhom in mot_dong.groupby(theo, sort=False):
-            if not isinstance(gia_tri_khoa, tuple):
-                gia_tri_khoa = (gia_tri_khoa,)
-            khoa = dict(zip(theo, gia_tri_khoa))
-            kq = self.danh_gia_nhom(nhom[self.cot_so], khoa)
+        for khoa_val, nhom in mot_dong.groupby(theo, sort=False):
+            khoa_tuple = khoa_val if isinstance(khoa_val, tuple) else (khoa_val,)
+            kq = self.danh_gia_nhom(nhom[self.cot_so], dict(zip(theo, khoa_tuple)))
             if kq is not None:
                 cac_ket_qua.append(kq)
-
         cac_ket_qua.sort(reverse=True)
         _nhat_ky.info(
             "tong_hop theo %s (%s): %d nhom du %d video",
-            theo,
-            cach,
-            len(cac_ket_qua),
-            self.cau_hinh.so_video_toi_thieu,
+            theo, cach, len(cac_ket_qua), self.cau_hinh.so_video_toi_thieu,
         )
         if not cac_ket_qua:
             return pd.DataFrame(columns=[*theo, *COT_KET_QUA])
@@ -339,31 +277,22 @@ class PhanTichBenford:
         bang_dau = self.tong_hop(df, theo=nhom_theo, cach="dau")
         if bang_dau.empty:
             raise DuLieuRongError("khong co nhom nao du so video toi thieu")
-
-        dau_nhat = bang_dau.iloc[0]
-        cuoi_nhat = bang_dau.iloc[-1]
-        ty_so_lech = float(dau_nhat["ty_so_nhieu"])
-        ty_so_khop = float(cuoi_nhat["ty_so_nhieu"])
-
-        nguong_giua = self.nguong[1]
-        bao_dong_gia = int(
-            ((bang_dau["mad_dau"] >= nguong_giua) & (bang_dau["ty_so_nhieu"] <= 1.0)).sum()
-        )
-        bo_sot = int(
-            ((bang_dau["mad_dau"] < nguong_giua) & (bang_dau["ty_so_nhieu"] > 1.0)).sum()
-        )
-
+        dau_nhat, cuoi_nhat = bang_dau.iloc[0], bang_dau.iloc[-1]
+        ty_so_lech, ty_so_khop = float(dau_nhat["ty_so_nhieu"]), float(cuoi_nhat["ty_so_nhieu"])
+        mad_col, ts_col, nguong_giua = bang_dau["mad_dau"], bang_dau["ty_so_nhieu"], self.nguong[1]
+        bao_dong_gia = int(((mad_col >= nguong_giua) & (ts_col <= 1.0)).sum())
+        bo_sot = int(((mad_col < nguong_giua) & (ts_col > 1.0)).sum())
         bang_qg = self.tong_hop(df, theo=["quoc_gia"], cach="dau")
         ty_so_cap_ngoai = {
-            str(dong["quoc_gia"]): round(float(dong["ty_so_nhieu"]), 2)
-            for _, dong in bang_qg.iterrows()
+            str(qg): round(float(ts), 2)
+            for qg, ts in zip(bang_qg["quoc_gia"], bang_qg["ty_so_nhieu"])
         }
-
         bang_cuoi = self.tong_hop(df, theo=nhom_theo, cach="cuoi")
-        s_dau = bang_dau.set_index(nhom_theo)["ty_so_nhieu"]
-        s_cuoi = bang_cuoi.set_index(nhom_theo)["ty_so_nhieu"]
-        rho = self.spearman(s_dau, s_cuoi)
-
+        rho = self.spearman(
+            bang_dau.set_index(nhom_theo)["ty_so_nhieu"],
+            bang_cuoi.set_index(nhom_theo)["ty_so_nhieu"],
+        )
+        ty_so_lech_khop = round(ty_so_lech / ty_so_khop, 1) if ty_so_khop > 0 else float("inf")
         return {
             "nhom_lech_nhat": self.nhan_nhom(dau_nhat, nhom_theo),
             "ty_so_lech_nhat": round(ty_so_lech, 2),
@@ -371,9 +300,9 @@ class PhanTichBenford:
             "so_video_nhom_lech_nhat": int(dau_nhat["so_video"]),
             "nhom_khop_nhat": self.nhan_nhom(cuoi_nhat, nhom_theo),
             "ty_so_khop_nhat": round(ty_so_khop, 2),
-            "ty_so_lech_tren_khop": round(ty_so_lech / ty_so_khop, 1) if ty_so_khop > 0 else float("inf"),
+            "ty_so_lech_tren_khop": ty_so_lech_khop,
             "so_nhom": int(len(bang_dau)),
-            "so_nhom_vuot_nhieu": int((bang_dau["ty_so_nhieu"] > 1.0).sum()),
+            "so_nhom_vuot_nhieu": int((ts_col > 1.0).sum()),
             "so_bao_dong_gia_nigrini": bao_dong_gia,
             "so_bo_sot_nigrini": bo_sot,
             "ty_so_nhieu_cap_ngoai": ty_so_cap_ngoai,
@@ -399,11 +328,8 @@ class PhanTichBenford:
     def bang_nhieu_nen(self, cac_n: list[int]) -> pd.DataFrame:
         """Trung vi va phan vi nhieu cua MAD chu so dau theo tung co mau n."""
         dong = [
-            {
-                "n": int(n),
-                "trung_vi_mad": self.nhieu.trung_vi(int(n)),
-                "pv95_mad": self.nhieu.phan_vi(int(n)),
-            }
+            {"n": int(n), "trung_vi_mad": self.nhieu.trung_vi(int(n)),
+             "pv95_mad": self.nhieu.phan_vi(int(n))}
             for n in cac_n
         ]
         return pd.DataFrame(dong, columns=["n", "trung_vi_mad", "pv95_mad"])
@@ -544,8 +470,7 @@ def tong_hop(df: pd.DataFrame, theo: list[str]) -> pd.DataFrame:
         ThieuCotError: khi mot ten cot trong `theo` khong co trong df.
         DuLieuRongError: khi df rong.
     """
-    phan_tich = PhanTichBenford(CauHinh.tu_tep())
-    return phan_tich.tong_hop(df, theo)
+    return PhanTichBenford(CauHinh.tu_tep()).tong_hop(df, theo)
 
 
 def tra_loi_cau_hoi(df: pd.DataFrame) -> dict[str, object]:
@@ -561,5 +486,4 @@ def tra_loi_cau_hoi(df: pd.DataFrame) -> dict[str, object]:
         DuLieuRongError: khi df rong hoac khong nhom nao du so video toi thieu.
         ThieuCotError: khi df thieu cot nhom hoac cot luot xem.
     """
-    phan_tich = PhanTichBenford(CauHinh.tu_tep())
-    return phan_tich.tra_loi(df)
+    return PhanTichBenford(CauHinh.tu_tep()).tra_loi(df)
