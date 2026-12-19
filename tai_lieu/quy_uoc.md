@@ -54,7 +54,7 @@ python chay.py --giai-doan tat-ca
 | Cỡ commit | Mỗi commit một việc trọn vẹn: một lớp, một phương thức kèm kiểm thử, một mục tài liệu |
 | Số commit | Mỗi người từ 10 commit, rải đều 4 tuần; lịch dự kiến trong [chia_viec.md](chia_viec.md) |
 | Gộp nhánh | Đẩy nhánh, mở pull request, một thành viên khác đọc và chạy `pytest -q`, rồi gộp về `main`. Kéo `main` mới về trước khi tạo nhánh tiếp |
-| Không commit | `data/` (trừ `.gitkeep` và `data/raw/CACH_LAY_DU_LIEU.md`), `ket_qua/`, `.venv/`, `__pycache__/`, `.pytest_cache/`, tệp tạm của trình soạn thảo; `.gitignore` đã chặn sẵn. Kho trên GitHub dưới 50 MB |
+| Không commit | `data/interim/`, `data/processed/`, `.venv/`, `__pycache__/`, `.pytest_cache/`, tệp tạm của trình soạn thảo; `.gitignore` đã chặn sẵn. `data/raw/` và `ket_qua/` của lần chạy cuối có trong kho theo thông báo nộp bài |
 | Đứng tên | Ai viết phần nào thì commit phần đó bằng tài khoản của mình; `PHAN_CONG.md` phải khớp `git shortlog -sn main` |
 | Hạn | Commit sau hạn nộp (một tuần trước ngày bảo vệ) không được tính |
 
