@@ -19,11 +19,11 @@ Bộ [Trending YouTube Video Statistics](https://www.kaggle.com/datasets/datasna
 
 Hai nguồn ghép theo khoá (`quoc_gia`, `category_id`), vì mã danh mục chỉ có nghĩa trong từng nước. Sau khi ghép có 163.394 dòng (US 40.949; CA 40.881; DE 40.840; FR 40.724). Bốn cột văn bản `title`, `tags`, `description`, `thumbnail_link` bị bỏ ngay khi nạp; dữ liệu không chứa thông tin người xem.
 
-Tám tệp nặng khoảng 241 MB, vượt mức 200 MB của đề, nên kho chỉ giữ [`data/raw/CACH_LAY_DU_LIEU.md`](data/raw/CACH_LAY_DU_LIEU.md) với lệnh tải, kích thước và mã băm SHA-256 của từng tệp.
+Tám tệp (khoảng 241 MB) nằm sẵn trong `data/raw/` của kho. [`data/raw/CACH_LAY_DU_LIEU.md`](data/raw/CACH_LAY_DU_LIEU.md) ghi nguồn, lệnh tải, kích thước và mã băm SHA-256 của từng tệp.
 
 ## Cach chay
 
-Cần Python 3.12 và 8 tệp dữ liệu thô. Chạy từ thư mục gốc kho, không cần mạng sau khi đã cài thư viện.
+Cần Python 3.12. Dữ liệu thô đã có trong `data/raw/`. Chạy từ thư mục gốc kho, không cần mạng sau khi đã cài thư viện.
 
 Windows PowerShell:
 
@@ -31,7 +31,6 @@ Windows PowerShell:
 py -3.12 -m venv .venv
 .\.venv\Scripts\Activate.ps1
 python -m pip install -r requirements.txt
-# Tải 8 tệp theo data/raw/CACH_LAY_DU_LIEU.md, đặt vào data/raw/
 python chay.py --giai-doan tat-ca
 pytest -q
 ```
@@ -44,18 +43,19 @@ Git Bash:
 py -3.12 -m venv .venv
 source .venv/Scripts/activate
 python -m pip install -r requirements.txt
-# Tải 8 tệp theo data/raw/CACH_LAY_DU_LIEU.md, đặt vào data/raw/
 python chay.py --giai-doan tat-ca
 pytest -q
 ```
 
-Lệnh `tat-ca` in lần lượt `[xong] nap`, `[xong] lam-sach`, `[xong] phan-tich`, `[xong] bieu-do` và mất khoảng 2 phút 20 giây trên máy phát triển. Có thể chạy từng giai đoạn bằng `--giai-doan nap|lam-sach|phan-tich|bieu-do`, mỗi giai đoạn đọc kết quả trung gian của giai đoạn trước. Tệp cấu hình khác truyền qua `--cau-hinh <tep.yaml>`. `pytest -q` chỉ dùng dữ liệu nhỏ trong `tests/du_lieu_mau/`, không cần `data/`.
+Lệnh `tat-ca` in lần lượt `[xong] nap`, `[xong] lam-sach`, `[xong] phan-tich`, `[xong] bieu-do` và mất khoảng 75 giây trên máy phát triển. Có thể chạy từng giai đoạn bằng `--giai-doan nap|lam-sach|phan-tich|bieu-do`, mỗi giai đoạn đọc kết quả trung gian của giai đoạn trước. Tệp cấu hình khác truyền qua `--cau-hinh <tep.yaml>`. `pytest -q` chỉ dùng dữ liệu nhỏ trong `tests/du_lieu_mau/`, không cần `data/`.
+
+Hai notebook trong `notebooks/` đã lưu sẵn kết quả: `1.0` khảo sát dữ liệu thô trước khi làm sạch, `2.0` khám phá dữ liệu sau khi làm sạch. Muốn chạy lại, cài thêm `jupyter`; notebook `2.0` cần chạy lệnh `tat-ca` trước.
 
 ## Cau truc thu muc
 
 ```
 nhom00_benford_trending/
-|-- README.md, PHAN_CONG.md, requirements.txt, cau_hinh.yaml, pytest.ini, .gitignore
+|-- README.md, PHAN_CONG.md, requirements.txt, cau_hinh.yaml, pytest.ini, .gitignore, .gitattributes
 |-- chay.py                      # diem vao duy nhat, lop ChuongTrinh
 |-- data/
 |   |-- raw/                     # 8 tep tho, chi doc; CACH_LAY_DU_LIEU.md
@@ -71,7 +71,9 @@ nhom00_benford_trending/
 |   |-- phan_tich.py             # MucNhieu, KetQuaNhom, PhanTichBenford, MoTaTrending
 |   `-- bieu_do.py               # BoVeBieuDo
 |-- tests/                       # 4 tep test_*.py, du_lieu_mau/mau_nho, du_lieu_mau/trending
-|-- notebooks/1.0-khao-sat-ban-dau.ipynb
+|-- notebooks/
+|   |-- 1.0-khao-sat-ban-dau.ipynb       # EDA truoc khi lam sach
+|   `-- 2.0-kham-pha-sau-lam-sach.ipynb  # EDA sau khi lam sach
 |-- ket_qua/                     # hinh/ (5 png), bang/ (5 csv), tom_tat.json, nhat_ky.log
 `-- tai_lieu/                    # BAO_CAO.pdf, SLIDE.pdf, tu_dien_du_lieu.md va tai lieu nhom
 ```
@@ -122,7 +124,7 @@ Bảng sạch vẫn giữ mỗi video nhiều dòng (một dòng mỗi ngày). K
 
 ## Ket qua chinh
 
-Các số dưới đây là khoá `ket_qua` trong `ket_qua/tom_tat.json` của bản tham chiếu (seed 2018, 1000 lần mô phỏng). Khi nhóm tự code và chạy lại, mọi số phải trùng với `tom_tat.json` mới; nếu lệch, đối chiếu từng giai đoạn với [`tai_lieu/baseline.md`](tai_lieu/baseline.md).
+Các số dưới đây là khoá `ket_qua` trong [`ket_qua/tom_tat.json`](ket_qua/tom_tat.json) (seed 2018, 1000 lần mô phỏng). Diễn giải đầy đủ nằm trong [`tai_lieu/BAO_CAO.pdf`](tai_lieu/BAO_CAO.pdf).
 
 | Khoá | Giá trị | Ý nghĩa |
 |---|---|---|
@@ -149,6 +151,6 @@ Cộng báo động giả và bỏ sót, ngưỡng Nigrini kết luận sai 13 t
 | Hệ điều hành đã chạy thử | Windows 11 (64 bit) |
 | Python | 3.12.10 |
 | Thư viện chính | pandas 3.1.2, numpy 2.5.5, matplotlib 3.11.2, PyYAML 6.0.4, pytest 9.2.0 (đủ danh sách ghim trong `requirements.txt`) |
-| Thời gian `tat-ca` | khoảng 2 phút 20 giây (`thoi_gian_chay_giay` = 140.0) |
+| Thời gian `tat-ca` | khoảng 75 giây (xem `thoi_gian_chay_giay` trong `tom_tat.json`) |
 | `pytest -q` | 23 ca qua hết trong khoảng 10 giây |
 | Tái lập | Chạy hai lần cho bảng và hình giống nhau từng byte; `data/raw` giữ nguyên mã băm |
