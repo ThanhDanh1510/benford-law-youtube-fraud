@@ -151,15 +151,15 @@ class BoVeBieuDo:
 
         ax.bar(
             chu_so, quan_sat.values,
-            color=self._mau_quoc_gia(nuoc), alpha=0.78, label="Quan sat",
+            color=self._mau_quoc_gia(nuoc), alpha=0.78, label="Quan sát",
         )
         ax.plot(
             chu_so, ky_vong.values,
-            color="#222222", marker="o", linewidth=1.8, label="Chuan Benford",
+            color="#222222", marker="o", linewidth=1.8, label="Benford",
         )
-        ax.set_title(f"{nuoc} (n = {len(so):,})")
-        ax.set_xlabel("Chu so dau")
-        ax.set_ylabel("Ty le (%)")
+        ax.set_title(f"{nuoc} (n = {len(so):,})".replace(",", "."))
+        ax.set_xlabel("Chữ số đầu")
+        ax.set_ylabel("Tỷ lệ video (%)")
         ax.set_xticks(chu_so)
         ax.set_ylim(bottom=0.0)
         ax.grid(axis="y", linestyle="--", alpha=0.35)
@@ -191,7 +191,7 @@ class BoVeBieuDo:
             ax.set_visible(False)
 
         hinh.suptitle(
-            "Ty le chu so dau cua luot xem ngay dau so voi luat Benford",
+            "Tỷ lệ chữ số đầu của lượt xem ngày đầu so với định luật Benford",
             fontsize=12,
         )
         hinh.tight_layout()
@@ -227,11 +227,11 @@ class BoVeBieuDo:
         )
         y_min, y_max = self._gioi_han_truc_y_h2(bang, muc_benford)
         ax.set_ylim(y_min, y_max)
-        ghi_chu = f" (truc tung cat tu {y_min:.0f}%)" if y_min > 0 else ""
+        ghi_chu = f", trục bắt đầu từ {y_min:.0f}%" if y_min > 0 else ""
 
-        ax.set_title("Ty le video co chu so dau la 1 theo thang len trending")
-        ax.set_xlabel("Thang (YYYY-MM)")
-        ax.set_ylabel(f"Ty le chu so 1 (%){ghi_chu}")
+        ax.set_title("Tỷ lệ video có chữ số đầu là 1 theo tháng lên trending")
+        ax.set_xlabel("Tháng (năm-tháng)")
+        ax.set_ylabel(f"Tỷ lệ chữ số 1 (%{ghi_chu})")
         ax.tick_params(axis="x", rotation=30)
         ax.grid(True, linestyle="--", alpha=0.35)
         ax.legend(frameon=False, ncol=min(5, len(bang.columns) + 1))
@@ -274,15 +274,15 @@ class BoVeBieuDo:
         ax.fill_between(
             cac_n, 0.0, pv_nhieu,
             color="#B0BEC5", alpha=0.28,
-            label=f"Vung nhieu lay mau (<= pv{muc_pv})",
+            label=f"Vùng từ 0 đến P{muc_pv}",
         )
         ax.plot(
             cac_n, pv_nhieu,
-            color="#455A64", linewidth=1.6, label=f"Phan vi {muc_pv} nhieu",
+            color="#455A64", linewidth=1.6, label=f"P{muc_pv} của MAD mô phỏng",
         )
         ax.plot(
             cac_n, trung_vi,
-            color="#607D8B", linestyle=":", linewidth=1.3, label="Trung vi nhieu",
+            color="#607D8B", linestyle=":", linewidth=1.3, label="Trung vị của MAD mô phỏng",
         )
         self._ve_nguong_nigrini(ax)
         self._ve_diem_nhom(
@@ -290,10 +290,13 @@ class BoVeBieuDo:
         )
 
         ax.set_xscale("log")
+        moc_n = [int(n) for n in self.phan_tich.cau_hinh["phan_tich.cac_n_bang_nhieu"]]
+        ax.set_xticks(moc_n, labels=[str(n) for n in moc_n])
+        ax.tick_params(axis="x", which="minor", labelbottom=False)
         ax.set_ylim(bottom=0.0)
-        ax.set_title("Bay nhieu lay mau: MAD theo co mau va nguong Nigrini")
-        ax.set_xlabel("So video trong nhom (thang log)")
-        ax.set_ylabel("MAD chu so dau (ty le)")
+        ax.set_title("MAD theo số video, mức nhiễu lấy mẫu và ngưỡng Nigrini")
+        ax.set_xlabel("Số video trong nhóm (thang logarit)")
+        ax.set_ylabel("MAD chữ số đầu (tỷ lệ)")
         ax.grid(True, which="both", linestyle="--", alpha=0.3)
         ax.legend(frameon=False, fontsize=8.5, ncol=2)
         hinh.tight_layout()
@@ -308,7 +311,7 @@ class BoVeBieuDo:
                 color="#E65100",
                 linestyle="--",
                 linewidth=1.3,
-                label=f"Nigrini chap nhan ({nguong[1]:.3f})",
+                label=f"Nigrini: {nguong[1]:.3f}",
             )
         if len(nguong) >= 3:
             ax.axhline(
@@ -316,7 +319,7 @@ class BoVeBieuDo:
                 color="#B71C1C",
                 linestyle="-.",
                 linewidth=1.3,
-                label=f"Nigrini khong phu hop ({nguong[2]:.3f})",
+                label=f"Nigrini: {nguong[2]:.3f}",
             )
 
     def _ve_diem_nhom(
@@ -333,7 +336,7 @@ class BoVeBieuDo:
         if "quoc_gia" not in bang.columns:
             ax.scatter(
                 bang[cot_x], bang[cot_y],
-                color=self.BANG_MAU[0], s=co_diem_chung, alpha=0.85, label="Nhom",
+                color=self.BANG_MAU[0], s=co_diem_chung, alpha=0.85, label="Nhóm",
             )
             return
 
@@ -385,7 +388,7 @@ class BoVeBieuDo:
             mang, cmap=bang_mau, aspect="auto", vmin=0.0, vmax=self.VMAX_NHIET
         )
         thanh_mau = hinh.colorbar(anh, ax=ax)
-        thanh_mau.set_label("Ty so nhieu (MAD / pv95, lan)")
+        thanh_mau.set_label("Tỷ số nhiễu (MAD / P95, lần)")
 
         for hang, dong in enumerate(mang):
             for cot, gia_tri in enumerate(dong):
@@ -401,9 +404,9 @@ class BoVeBieuDo:
 
         ax.set_xticks(range(so_cot), labels=[str(c) for c in ma_tran.columns])
         ax.set_yticks(range(so_hang), labels=[str(r) for r in ma_tran.index])
-        ax.set_xlabel("Quoc gia (o '-' la nhom chua du so video toi thieu)")
-        ax.set_ylabel("Danh muc")
-        ax.set_title("Ban do nhiet ty so nhieu theo danh muc va quoc gia")
+        ax.set_xlabel("Quốc gia (ô '-': nhóm chưa đủ số video tối thiểu)")
+        ax.set_ylabel("Danh mục")
+        ax.set_title("Tỷ số nhiễu theo danh mục và quốc gia")
         hinh.tight_layout()
         return hinh
 
@@ -445,17 +448,17 @@ class BoVeBieuDo:
             duong_cheo = [0.0, gioi_han]
             ax.plot(
                 duong_cheo, duong_cheo,
-                color="#455A64", linestyle="--", linewidth=1.3, label="Duong y = x",
+                color="#455A64", linestyle="--", linewidth=1.3, label="Đường y = x",
             )
             ax.set_xlim(0.0, gioi_han)
             ax.set_ylim(0.0, gioi_han)
 
-        tieu_de = "Ty so nhieu ngay dau so voi ngay cuoi tren trending"
+        tieu_de = "Tỷ số nhiễu ngày đầu và ngày cuối"
         if not np.isnan(rho):
             tieu_de = f"{tieu_de} (Spearman = {rho:.2f})"
         ax.set_title(tieu_de)
-        ax.set_xlabel("Ty so nhieu ngay dau (lan)")
-        ax.set_ylabel("Ty so nhieu ngay cuoi (lan)")
+        ax.set_xlabel("Tỷ số nhiễu ngày đầu (lần)")
+        ax.set_ylabel("Tỷ số nhiễu ngày cuối (lần)")
         ax.grid(True, linestyle="--", alpha=0.35)
         ax.legend(frameon=False)
         hinh.tight_layout()

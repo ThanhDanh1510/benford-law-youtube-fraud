@@ -1,0 +1,97 @@
+{
+  "nhom": "00",
+  "thanh_vien": [
+    "24280079",
+    "24280096",
+    "24280055",
+    "24280056"
+  ],
+  "cau_hoi": "Trong YouTube Trending cua My, Canada, Duc va Phap (11/2017 - 06/2018), sau khi tru phan lech do lay mau, danh muc nao mat dau van tay Benford cua luot xem ro nhat, lech gap bao nhieu lan danh muc khop nhat, va nguong Nigrini ket luan sai bao nhieu nhom?",
+  "nguon_du_lieu": [
+    {
+      "ten": "CA csv",
+      "loai": "csv",
+      "duong_dan": "data/raw/CAvideos.csv"
+    },
+    {
+      "ten": "DE csv",
+      "loai": "csv",
+      "duong_dan": "data/raw/DEvideos.csv"
+    },
+    {
+      "ten": "FR csv",
+      "loai": "csv",
+      "duong_dan": "data/raw/FRvideos.csv"
+    },
+    {
+      "ten": "US csv",
+      "loai": "csv",
+      "duong_dan": "data/raw/USvideos.csv"
+    },
+    {
+      "ten": "CA json",
+      "loai": "json",
+      "duong_dan": "data/raw/CA_category_id.json"
+    },
+    {
+      "ten": "DE json",
+      "loai": "json",
+      "duong_dan": "data/raw/DE_category_id.json"
+    },
+    {
+      "ten": "FR json",
+      "loai": "json",
+      "duong_dan": "data/raw/FR_category_id.json"
+    },
+    {
+      "ten": "US json",
+      "loai": "json",
+      "duong_dan": "data/raw/US_category_id.json"
+    }
+  ],
+  "so_dong_tho": 163394,
+  "so_dong_sach": 163346,
+  "thong_ke_lam_sach": {
+    "gia_tri_thieu": 6796,
+    "ban_ghi_trung": 48,
+    "kieu_sai": 163346,
+    "danh_muc_chuan_hoa": 444
+  },
+  "ket_qua": {
+    "nhom_lech_nhat": "Science & Technology (DE)",
+    "ty_so_lech_nhat": 3.8,
+    "mad_lech_nhat": 0.0521,
+    "so_video_nhom_lech_nhat": 647,
+    "nhom_khop_nhat": "Howto & Style (US)",
+    "ty_so_khop_nhat": 0.41,
+    "ty_so_lech_tren_khop": 9.3,
+    "so_nhom": 44,
+    "so_nhom_vuot_nhieu": 24,
+    "so_bao_dong_gia_nigrini": 5,
+    "so_bo_sot_nigrini": 8,
+    "ty_so_nhieu_cap_ngoai": {
+      "DE": 5.66,
+      "FR": 2.47,
+      "CA": 0.91,
+      "US": 0.65
+    },
+    "spearman_ngay_dau_cuoi": 0.83
+  },
+  "hinh": [
+    "ket_qua/hinh/h1_chu_so_dau_tong_the.png",
+    "ket_qua/hinh/h2_chu_so_1_theo_thang.png",
+    "ket_qua/hinh/h3_bay_nhieu_lay_mau.png",
+    "ket_qua/hinh/h4_ty_so_nhieu_quoc_gia_danh_muc.png",
+    "ket_qua/hinh/h5_ngay_dau_ngay_cuoi.png"
+  ],
+  "bang": [
+    "ket_qua/bang/b1_do_lech_theo_nhom_ngay_dau.csv",
+    "ket_qua/bang/b2_do_lech_theo_nhom_ngay_cuoi.csv",
+    "ket_qua/bang/b3_muc_nhieu_theo_co_mau.csv",
+    "ket_qua/bang/b4_cau_truc_quoc_gia.csv",
+    "ket_qua/bang/b5_chu_so_1_theo_thang.csv"
+  ],
+  "seed": 2018,
+  "phien_ban_python": "3.12.10",
+  "thoi_gian_chay_giay": 63.5
+}
