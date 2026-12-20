@@ -134,7 +134,7 @@ Các số dưới đây là khoá `ket_qua` trong [`ket_qua/tom_tat.json`](ket_q
 | `so_video_nhom_lech_nhat` | `647` | Số video của nhóm lệch nhất |
 | `nhom_khop_nhat` | `Howto & Style (US)` | Nhóm có tỷ số nhiễu nhỏ nhất |
 | `ty_so_khop_nhat` | `0.4` | Tỷ số nhiễu của nhóm khớp nhất |
-| `ty_so_lech_tren_khop` | `9.2` | Nhóm lệch nhất lệch gấp 9,2 lần nhóm khớp nhất (tính từ tỷ số chưa làm tròn) |
+| `ty_so_lech_tren_khop` | `9.2` | Nhóm lệch nhất lệch gấp 9,2 lần nhóm khớp nhất (3,706 chia 0,405) |
 | `so_nhom` | `44` | Số nhóm (quốc gia, danh mục) đủ 300 video |
 | `so_nhom_vuot_nhieu` | `24` | Số nhóm có tỷ số nhiễu lớn hơn 1 |
 | `so_bao_dong_gia_nigrini` | `5` | Nhóm có MAD từ 0,012 trở lên nhưng nằm trong nhiễu (đều ở US) |
