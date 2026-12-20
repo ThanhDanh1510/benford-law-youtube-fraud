@@ -60,7 +60,17 @@ class CauHinh:
 
     @staticmethod
     def tep_mac_dinh() -> Path:
-        """cau_hinh.yaml o goc kho (hai cap tren thu muc src/benford_trending)."""
+        """cau_hinh.yaml o goc kho (hai cap tren thu muc src/benford_trending).
+
+        Tham so:
+            (khong co)
+
+        Tra ve:
+            Path toi cau_hinh.yaml, khong kiem tra tep co ton tai.
+
+        Ngoai le:
+            (khong co)
+        """
         tep = Path(__file__).resolve().parents[2] / "cau_hinh.yaml"
         return tep
 
@@ -139,18 +149,48 @@ class CauHinh:
 
     @property
     def seed(self) -> int:
-        """Seed dung cho moi buoc co yeu to ngau nhien."""
+        """Seed dung cho moi buoc co yeu to ngau nhien.
+
+        Tham so:
+            (khong co)
+
+        Tra ve:
+            So nguyen seed trong cau hinh.
+
+        Ngoai le:
+            (khong co)
+        """
         seed = self._du_lieu["seed"]
         return seed
 
     @property
     def quoc_gia(self) -> list[str]:
-        """Lay nhom quoc gia can phan tich theo thu tu trong bieu do."""
+        """Lay nhom quoc gia can phan tich theo thu tu trong bieu do.
+
+        Tham so:
+            (khong co)
+
+        Tra ve:
+            Danh sach ma quoc gia, vi du ['US', 'CA', 'DE', 'FR'].
+
+        Ngoai le:
+            CauHinhError: khi cau hinh thieu khoa nguon.quoc_gia.
+        """
         quoc_gia = list(self["nguon.quoc_gia"])
         return quoc_gia
 
     @property
     def so_video_toi_thieu(self) -> int:
-        """Nhom co it video hon so nay khong vao bang xep hang."""
+        """Nhom co it video hon so nay khong vao bang xep hang.
+
+        Tham so:
+            (khong co)
+
+        Tra ve:
+            So video toi thieu cua mot nhom.
+
+        Ngoai le:
+            CauHinhError: khi cau hinh thieu khoa phan_tich.so_video_toi_thieu.
+        """
         so_video = self["phan_tich.so_video_toi_thieu"]
         return so_video

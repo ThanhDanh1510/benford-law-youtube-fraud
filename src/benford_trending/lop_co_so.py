@@ -139,12 +139,32 @@ class KiemTraChuSo(ABC):
     @property
     @abstractmethod
     def cac_chu_so(self) -> np.ndarray:
-        """Cac chu so co the xuat hien o vi tri nay, theo thu tu tang dan."""
+        """Cac chu so co the xuat hien o vi tri nay, theo thu tu tang dan.
+
+        Tham so:
+            (khong co)
+
+        Tra ve:
+            Mang so nguyen tang dan.
+
+        Ngoai le:
+            (khong co)
+        """
 
     @property
     @abstractmethod
     def ty_le_ky_vong(self) -> pd.Series:
-        """Ty le Benford ky vong, chi so la chu so."""
+        """Ty le Benford ky vong, chi so la chu so.
+
+        Tham so:
+            (khong co)
+
+        Tra ve:
+            Series ty le, chi so la cac_chu_so.
+
+        Ngoai le:
+            (khong co)
+        """
 
     @abstractmethod
     def trich_mang(self, mang: np.ndarray) -> np.ndarray:
@@ -216,17 +236,47 @@ class ChuSoDau(KiemTraChuSo):
 
     @property
     def cac_chu_so(self) -> np.ndarray:
-        """Cac chu so 1 den 9."""
+        """Cac chu so 1 den 9.
+
+        Tham so:
+            (khong co)
+
+        Tra ve:
+            Mang so nguyen tu 1 den 9.
+
+        Ngoai le:
+            (khong co)
+        """
         return np.arange(1, 10)
 
     @property
     def ty_le_ky_vong(self) -> pd.Series:
-        """P(d) = log10(1 + 1/d)."""
+        """P(d) = log10(1 + 1/d).
+
+        Tham so:
+            (khong co)
+
+        Tra ve:
+            Series ty le, chi so la chu so 1 den 9.
+
+        Ngoai le:
+            (khong co)
+        """
         chu_so = self.cac_chu_so
         return pd.Series(np.log10(1 + 1 / chu_so), index=chu_so)
 
     def trich_mang(self, mang: np.ndarray) -> np.ndarray:
-        """Chu so dau cua tung phan tu; -1 voi phan tu nho hon 1."""
+        """Chu so dau cua tung phan tu; -1 voi phan tu nho hon 1.
+
+        Tham so:
+            mang: mang so thuc, moi phan tu la mot gia tri.
+
+        Tra ve:
+            Mang so nguyen cung hinh dang voi mang.
+
+        Ngoai le:
+            (khong co)
+        """
         ket_qua = np.full(mang.shape, -1, dtype=int)
         hop_le = mang >= 1
         if np.any(hop_le):
@@ -243,19 +293,49 @@ class ChuSoThuHai(KiemTraChuSo):
 
     @property
     def cac_chu_so(self) -> np.ndarray:
-        """Cac chu so 0 den 9."""
+        """Cac chu so 0 den 9.
+
+        Tham so:
+            (khong co)
+
+        Tra ve:
+            Mang so nguyen tu 0 den 9.
+
+        Ngoai le:
+            (khong co)
+        """
         return np.arange(0, 10)
 
     @property
     def ty_le_ky_vong(self) -> pd.Series:
-        """P2(d) = tong theo chu so dau k cua log10(1 + 1/(10k + d))."""
+        """P2(d) = tong theo chu so dau k cua log10(1 + 1/(10k + d)).
+
+        Tham so:
+            (khong co)
+
+        Tra ve:
+            Series ty le, chi so la chu so 0 den 9.
+
+        Ngoai le:
+            (khong co)
+        """
         k = np.arange(1, 10)[:, None]
         d = self.cac_chu_so[None, :]
         ty_le = np.log10(1 + 1 / (10 * k + d)).sum(axis=0)
         return pd.Series(ty_le, index=self.cac_chu_so)
 
     def trich_mang(self, mang: np.ndarray) -> np.ndarray:
-        """Chu so thu hai cua tung phan tu; -1 voi phan tu nho hon 10."""
+        """Chu so thu hai cua tung phan tu; -1 voi phan tu nho hon 10.
+
+        Tham so:
+            mang: mang so thuc, moi phan tu la mot gia tri.
+
+        Tra ve:
+            Mang so nguyen cung hinh dang voi mang.
+
+        Ngoai le:
+            (khong co)
+        """
         ket_qua = np.full(mang.shape, -1, dtype=int)
         hop_le = mang >= 10
         if np.any(hop_le):

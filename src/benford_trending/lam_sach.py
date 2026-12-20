@@ -31,7 +31,17 @@ class BoLamSach:
 
     @property
     def cot_can_co(self) -> list[str]:
-        """Cot bang dau vao phai co de lam sach duoc."""
+        """Cot bang dau vao phai co de lam sach duoc.
+
+        Tham so:
+            (khong co)
+
+        Tra ve:
+            Danh sach ten cot bat buoc.
+
+        Ngoai le:
+            (khong co)
+        """
         return [
             "quoc_gia", "video_id", "trending_date", "views",
             "likes", "dislikes", "comment_count", "ratings_disabled",

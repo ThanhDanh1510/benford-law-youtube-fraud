@@ -77,11 +77,31 @@ class MucNhieu:
         return np.mean(np.abs(ty_le_obs - ky_vong), axis=1)
 
     def phan_vi(self, n: int) -> float:
-        """Phan vi muc_phan_vi cua MAD nhieu o co mau n."""
+        """Phan vi muc_phan_vi cua MAD nhieu o co mau n.
+
+        Tham so:
+            n: co mau, tu 1 tro len.
+
+        Tra ve:
+            Gia tri phan vi, so thuc.
+
+        Ngoai le:
+            ThamSoSaiError: khi n nho hon 1.
+        """
         return float(np.quantile(self.mad_mo_phong(n), self.muc_phan_vi))
 
     def trung_vi(self, n: int) -> float:
-        """Trung vi cua MAD nhieu o co mau n."""
+        """Trung vi cua MAD nhieu o co mau n.
+
+        Tham so:
+            n: co mau, tu 1 tro len.
+
+        Tra ve:
+            Gia tri trung vi, so thuc.
+
+        Ngoai le:
+            ThamSoSaiError: khi n nho hon 1.
+        """
         return float(np.median(self.mad_mo_phong(n)))
 
     def __len__(self) -> int:
@@ -108,13 +128,33 @@ class KetQuaNhom:
 
     @property
     def ty_so_nhieu(self) -> float:
-        """MAD chu so dau chia phan vi 95 cua MAD nhieu; lon hon 1 la lech vuot nhieu."""
+        """MAD chu so dau chia phan vi 95 cua MAD nhieu; lon hon 1 la lech vuot nhieu.
+
+        Tham so:
+            (khong co)
+
+        Tra ve:
+            Ty so; khi phan vi nhieu bang 0 thi la inf neu MAD duong, nguoc lai la 0.
+
+        Ngoai le:
+            (khong co)
+        """
         if self.pv95_nhieu == 0:
             return float("inf") if self.mad_dau > 0 else 0.0
         return self.mad_dau / self.pv95_nhieu
 
     def thanh_dong(self) -> dict[str, object]:
-        """Mot dong cua bang tong hop: cac cot khoa roi cac cot COT_KET_QUA."""
+        """Mot dong cua bang tong hop: cac cot khoa roi cac cot COT_KET_QUA.
+
+        Tham so:
+            (khong co)
+
+        Tra ve:
+            Tu dien ten cot -> gia tri.
+
+        Ngoai le:
+            (khong co)
+        """
         return {
             **self.khoa,
             "so_video": self.so_video, "mad_dau": self.mad_dau, "mad_hai": self.mad_hai,
@@ -174,7 +214,17 @@ class PhanTichBenford:
         return self.tinh_mad(kiem_tra.ty_le_quan_sat(chu_so), kiem_tra.ty_le_ky_vong)
 
     def muc_nigrini(self, mad: float) -> str:
-        """Nhan Nigrini cho MAD chu so dau theo ba nguong trong cau hinh."""
+        """Nhan Nigrini cho MAD chu so dau theo ba nguong trong cau hinh.
+
+        Tham so:
+            mad: MAD chu so dau.
+
+        Tra ve:
+            Mot trong 'phu hop chat', 'chap nhan duoc', 'bien', 'khong phu hop'.
+
+        Ngoai le:
+            (khong co)
+        """
         for moc, nhan in zip(self.nguong, ("phu hop chat", "chap nhan duoc", "bien")):
             if mad < moc:
                 return nhan
@@ -202,7 +252,17 @@ class PhanTichBenford:
         return sap_xep.drop_duplicates(subset=self.khoa_video, keep=giu)
 
     def ty_so_nhieu(self, so: pd.Series) -> float:
-        """Ty so MAD chu so dau / phan vi nhieu cua mot cot so bat ky."""
+        """Ty so MAD chu so dau / phan vi nhieu cua mot cot so bat ky.
+
+        Tham so:
+            so: cot so, co the chua NaN.
+
+        Tra ve:
+            Ty so nhieu; inf khi phan vi nhieu bang 0.
+
+        Ngoai le:
+            ThamSoSaiError: khi khong co gia tri nao trich duoc chu so dau.
+        """
         chu_so = self.chu_so_dau.trich(so)
         if chu_so.empty:
             raise ThamSoSaiError("khong co gia tri hop le de tinh ty so nhieu")
@@ -211,7 +271,18 @@ class PhanTichBenford:
         return float(mad / pv) if pv > 0 else float("inf")
 
     def danh_gia_nhom(self, so: pd.Series, khoa: dict[str, object]) -> KetQuaNhom | None:
-        """KetQuaNhom cua mot nhom; None neu nhom co it hon so_video_toi_thieu so dung duoc."""
+        """KetQuaNhom cua mot nhom; None neu nhom co it hon so_video_toi_thieu so dung duoc.
+
+        Tham so:
+            so: cot so cua nhom.
+            khoa: ten cot nhom -> gia tri cua nhom.
+
+        Tra ve:
+            KetQuaNhom, hoac None khi nhom qua nho.
+
+        Ngoai le:
+            (khong co)
+        """
         chu_so_1 = self.chu_so_dau.trich(so)
         so_video = len(chu_so_1)
         if so_video < self.cau_hinh.so_video_toi_thieu:
@@ -311,7 +382,18 @@ class PhanTichBenford:
 
     @staticmethod
     def spearman(a: pd.Series, b: pd.Series) -> float:
-        """He so Spearman = Pearson cua thu hang; NaN neu duoi 3 cap (khong can scipy)."""
+        """He so Spearman = Pearson cua thu hang; NaN neu duoi 3 cap (khong can scipy).
+
+        Tham so:
+            a: cot so thu nhat.
+            b: cot so thu hai, ghep voi a theo chi so.
+
+        Tra ve:
+            He so tu -1 den 1, hoac NaN.
+
+        Ngoai le:
+            (khong co)
+        """
         chung = pd.DataFrame({"a": a, "b": b}).dropna()
         if len(chung) < 3:
             return float("nan")
@@ -319,14 +401,35 @@ class PhanTichBenford:
 
     @staticmethod
     def nhan_nhom(dong: pd.Series, theo: list[str]) -> str:
-        """Nhan doc duoc cua mot nhom, vi du 'Science & Technology (DE)'."""
+        """Nhan doc duoc cua mot nhom, vi du 'Science & Technology (DE)'.
+
+        Tham so:
+            dong: mot dong cua bang tong hop.
+            theo: cac cot da dung de nhom.
+
+        Tra ve:
+            Chuoi nhan cua nhom.
+
+        Ngoai le:
+            KeyError: khi dong thieu mot cot trong theo.
+        """
         if "quoc_gia" in theo and len(theo) >= 2:
             phan_con_lai = " / ".join(str(dong[c]) for c in theo if c != "quoc_gia")
             return f"{phan_con_lai} ({dong['quoc_gia']})"
         return " / ".join(str(dong[c]) for c in theo)
 
     def bang_nhieu_nen(self, cac_n: list[int]) -> pd.DataFrame:
-        """Trung vi va phan vi nhieu cua MAD chu so dau theo tung co mau n."""
+        """Trung vi va phan vi nhieu cua MAD chu so dau theo tung co mau n.
+
+        Tham so:
+            cac_n: cac co mau can tinh.
+
+        Tra ve:
+            Bang ba cot n, trung_vi_mad, pv95_mad.
+
+        Ngoai le:
+            ThamSoSaiError: khi mot co mau nho hon 1.
+        """
         dong = [
             {"n": int(n), "trung_vi_mad": self.nhieu.trung_vi(int(n)),
              "pv95_mad": self.nhieu.phan_vi(int(n))}
@@ -387,7 +490,8 @@ class MoTaTrending:
         if df.empty:
             raise DuLieuRongError("Bang mo ta khong co dong nao.")
 
-        ngay_dau = self.phan_tich.chon_mot_dong(df, cach="dau") #df mới, thể hiện lần đầu mỗi video xuất hiện trên trending ở từng quốc gia
+        # df mới, thể hiện lần đầu mỗi video xuất hiện trên trending ở từng quốc gia
+        ngay_dau = self.phan_tich.chon_mot_dong(df, cach="dau")
         cac_dong = []
         for nuoc in self.cac_quoc_gia(df):
             lich_su = df.loc[df["quoc_gia"] == nuoc]
@@ -395,7 +499,8 @@ class MoTaTrending:
             so_ngay = lich_su.groupby("video_id").size() #Số ngày lên trending theo từng video
             so_video = len(bang)
 
-            video_theo_kenh = bang.groupby("channel_title")["video_id"].nunique() #số video khác nhau trong mỗi channel
+            # số video khác nhau trong mỗi channel
+            video_theo_kenh = bang.groupby("channel_title")["video_id"].nunique()
             kenh_quen = video_theo_kenh[video_theo_kenh >= self.nguong_kenh_quen].index
             thuoc_kenh_quen = bang["channel_title"].isin(kenh_quen) #Series các kênh quen
             khoang_cach = bang["trending_date"] - bang["publish_time"]
@@ -445,11 +550,14 @@ class MoTaTrending:
             raise DuLieuRongError("Bang mo ta khong co dong nao.")
 
         ngay_dau = self.phan_tich.chon_mot_dong(df, cach="dau")
-        ngay_dau["thang"] = ngay_dau["trending_date"].dt.strftime("%Y-%m") #Chuyển ngày thành chuỗi theo dịnh dạng
-        chu_so = self.phan_tich.chu_so_dau.trich(ngay_dau[cot_so]) #Series chứa chữ số đầu của cot_so
+        # Chuyển ngày thành chuỗi theo dịnh dạng
+        ngay_dau["thang"] = ngay_dau["trending_date"].dt.strftime("%Y-%m")
+        # Series chứa chữ số đầu của cot_so
+        chu_so = self.phan_tich.chu_so_dau.trich(ngay_dau[cot_so])
         ngay_dau["chu_so_1"] = (chu_so == 1).astype(float)
 
-        bang = ngay_dau.groupby(["thang", "quoc_gia"])["chu_so_1"].mean().unstack() #Tính trung bình theo từng quốc gia trong tháng
+        # Tính trung bình theo từng quốc gia trong tháng
+        bang = ngay_dau.groupby(["thang", "quoc_gia"])["chu_so_1"].mean().unstack()
         bang = bang.reindex(columns=self.cac_quoc_gia(df)).sort_index() * 100
         bang.columns.name = None #Xóa tên chung của trục cột
         return bang

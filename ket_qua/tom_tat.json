@@ -1,5 +1,5 @@
 {
-  "nhom": "00",
+  "nhom": "28",
   "thanh_vien": [
     "24280079",
     "24280096",
@@ -93,5 +93,5 @@
   ],
   "seed": 2018,
   "phien_ban_python": "3.12.10",
-  "thoi_gian_chay_giay": 63.5
+  "thoi_gian_chay_giay": 56.5
 }

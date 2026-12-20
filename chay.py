@@ -84,7 +84,18 @@ class ChuongTrinh:
         tep.write_text(json.dumps(du_lieu, ensure_ascii=False, indent=2), encoding="utf-8")
 
     def giai_doan_nap(self) -> None:
-        """Nap cac nguon trong data/raw, ghep va luu vao data/interim."""
+        """Nap cac nguon trong data/raw, ghep va luu vao data/interim.
+
+        Tham so:
+            (khong co)
+
+        Tra ve:
+            None.
+
+        Ngoai le:
+            KhongTimThayTepError: khi thieu thu muc hoac tep nguon.
+            ThieuCotError: khi mot tep nguon thieu cot hoac khoa bat buoc.
+        """
         bo_nap = BoNapDuLieu.tu_thu_muc(
             self.cau_hinh.duong_dan("raw"), self.cau_hinh, self.cau_hinh.quoc_gia
         )
@@ -97,7 +108,19 @@ class ChuongTrinh:
         )
 
     def giai_doan_lam_sach(self) -> None:
-        """Lam sach bang ghep, luu bang sach vao data/processed va thong ke vao data/interim."""
+        """Lam sach bang ghep, luu bang sach vao data/processed va thong ke vao data/interim.
+
+        Tham so:
+            (khong co)
+
+        Tra ve:
+            None.
+
+        Ngoai le:
+            KhongTimThayTepError: khi chua chay giai doan nap.
+            ThieuCotError: khi bang ghep thieu cot can de lam sach.
+            DuLieuRongError: khi bang ghep rong hoac khong con dong hop le.
+        """
         truoc = self._doc_bang("bang_ghep", "nap")
         sau = BoLamSach(self.cau_hinh).lam_sach(truoc)
         tep = self.cau_hinh.duong_dan("bang_sach")
@@ -121,7 +144,19 @@ class ChuongTrinh:
         )
 
     def giai_doan_phan_tich(self) -> None:
-        """Tinh nam bang ket qua, cac con so tra loi cau hoi, roi ghi tom_tat.json."""
+        """Tinh nam bang ket qua, cac con so tra loi cau hoi, roi ghi tom_tat.json.
+
+        Tham so:
+            (khong co)
+
+        Tra ve:
+            None.
+
+        Ngoai le:
+            KhongTimThayTepError: khi chua chay giai doan lam-sach.
+            ThieuCotError: khi bang sach thieu cot can de phan tich.
+            DuLieuRongError: khi bang sach rong hoac khong nhom nao du so video.
+        """
         sach = self._doc_bang("bang_sach", "lam-sach")
         theo = list(self.cau_hinh["phan_tich.nhom_theo"])
         cac_bang = {
@@ -142,7 +177,19 @@ class ChuongTrinh:
         self.ghi_tom_tat()
 
     def giai_doan_bieu_do(self) -> None:
-        """Ve nam bieu do vao ket_qua/hinh roi cap nhat tom_tat.json."""
+        """Ve nam bieu do vao ket_qua/hinh roi cap nhat tom_tat.json.
+
+        Tham so:
+            (khong co)
+
+        Tra ve:
+            None.
+
+        Ngoai le:
+            KhongTimThayTepError: khi chua chay giai doan lam-sach hoac phan-tich.
+            ThieuCotError: khi bang sach thieu cot can de ve.
+            DuLieuRongError: khi bang sach rong.
+        """
         sach = self._doc_bang("bang_sach", "lam-sach")
         bo_ve = BoVeBieuDo(self.phan_tich, self.mo_ta, int(self.cau_hinh["bieu_do.dpi"]))
         cac_hinh = bo_ve.ve_tat_ca(sach, self.cau_hinh.duong_dan("hinh"))
@@ -150,7 +197,17 @@ class ChuongTrinh:
         self.ghi_tom_tat()
 
     def ghi_tom_tat(self) -> None:
-        """Ghep so lieu cua cac giai doan da chay thanh ket_qua/tom_tat.json dung khuon de bai."""
+        """Ghep so lieu cua cac giai doan da chay thanh ket_qua/tom_tat.json dung khuon de bai.
+
+        Tham so:
+            (khong co)
+
+        Tra ve:
+            None.
+
+        Ngoai le:
+            KhongTimThayTepError: khi chua chay giai doan lam-sach hoac phan-tich.
+        """
         ch = self.cau_hinh
         lam_sach = self._doc_json("thong_ke_lam_sach", "lam-sach")
         bo_nap = BoNapDuLieu.tu_thu_muc(ch.duong_dan("raw"), ch, ch.quoc_gia)
@@ -174,7 +231,17 @@ class ChuongTrinh:
 
 
 def tao_bo_doc_tham_so() -> argparse.ArgumentParser:
-    """Bo doc tham so dong lenh: --giai-doan va --cau-hinh."""
+    """Bo doc tham so dong lenh: --giai-doan va --cau-hinh.
+
+    Tham so:
+        (khong co)
+
+    Tra ve:
+        ArgumentParser da khai bao hai tham so.
+
+    Ngoai le:
+        (khong co)
+    """
     bo_doc = argparse.ArgumentParser(description="Dau van tay Benford tren YouTube Trending")
     bo_doc.add_argument(
         "--giai-doan", required=True, choices=GIAI_DOAN + ["tat-ca"], help="giai doan can chay"
@@ -184,7 +251,17 @@ def tao_bo_doc_tham_so() -> argparse.ArgumentParser:
 
 
 def cai_nhat_ky(tep: Path) -> None:
-    """Ghi nhat ky lan chay nay vao tep (ghi de lan truoc), muc INFO."""
+    """Ghi nhat ky lan chay nay vao tep (ghi de lan truoc), muc INFO.
+
+    Tham so:
+        tep: duong dan tep nhat ky.
+
+    Tra ve:
+        None.
+
+    Ngoai le:
+        OSError: khi khong tao hoac khong ghi duoc tep.
+    """
     tep.parent.mkdir(parents=True, exist_ok=True)
     logging.basicConfig(
         filename=tep,
@@ -197,7 +274,17 @@ def cai_nhat_ky(tep: Path) -> None:
 
 
 def main(argv: list[str] | None = None) -> int:
-    """Doc tham so, chay giai doan; loi thi in mot dong va tra ma khac 0."""
+    """Doc tham so, chay giai doan; loi thi in mot dong va tra ma khac 0.
+
+    Tham so:
+        argv: danh sach tham so; None thi lay tu dong lenh.
+
+    Tra ve:
+        Ma thoat: 0 khi thanh cong, 1 khi co loi.
+
+    Ngoai le:
+        SystemExit: khi tham so dong lenh sai (argparse thoat ma 2).
+    """
     tham_so = tao_bo_doc_tham_so().parse_args(argv)  # gia tri sai: argparse thoat ma 2
     try:
         cau_hinh = CauHinh.tu_tep(tham_so.cau_hinh)
