@@ -47,7 +47,7 @@ python chay.py --giai-doan tat-ca
 pytest -q
 ```
 
-Lệnh `tat-ca` in lần lượt `[xong] nap`, `[xong] lam-sach`, `[xong] phan-tich`, `[xong] bieu-do` và mất hơn một phút trên máy phát triển. Có thể chạy từng giai đoạn bằng `--giai-doan nap|lam-sach|phan-tich|bieu-do`, mỗi giai đoạn đọc kết quả trung gian của giai đoạn trước. Tệp cấu hình khác truyền qua `--cau-hinh <tep.yaml>`. `pytest -q` chỉ dùng dữ liệu nhỏ trong `tests/du_lieu_mau/`, không cần `data/`.
+Lệnh `tat-ca` in lần lượt `[xong] nap`, `[xong] lam-sach`, `[xong] phan-tich`, `[xong] bieu-do` và mất khoảng 6 giây trên máy phát triển. Có thể chạy từng giai đoạn bằng `--giai-doan nap|lam-sach|phan-tich|bieu-do`, mỗi giai đoạn đọc kết quả trung gian của giai đoạn trước. Tệp cấu hình khác truyền qua `--cau-hinh <tep.yaml>`. `pytest -q` chỉ dùng dữ liệu nhỏ trong `tests/du_lieu_mau/`, không cần `data/`.
 
 Hai notebook trong `notebooks/` đã lưu sẵn kết quả: `1.0` khảo sát dữ liệu thô trước khi làm sạch, `2.0` khám phá dữ liệu sau khi làm sạch. Muốn chạy lại, cài thêm `jupyter`; notebook `2.0` cần chạy lệnh `tat-ca` trước.
 
@@ -129,18 +129,18 @@ Các số dưới đây là khoá `ket_qua` trong [`ket_qua/tom_tat.json`](ket_q
 | Khoá | Giá trị | Ý nghĩa |
 |---|---|---|
 | `nhom_lech_nhat` | `Science & Technology (DE)` | Nhóm có tỷ số nhiễu lớn nhất |
-| `ty_so_lech_nhat` | `3.8` | MAD của nhóm đó gấp 3,8 lần phân vị 95 của nhiễu |
+| `ty_so_lech_nhat` | `3.71` | MAD của nhóm đó gấp 3,71 lần phân vị 95 của nhiễu |
 | `mad_lech_nhat` | `0.0521` | MAD chữ số đầu của nhóm lệch nhất |
 | `so_video_nhom_lech_nhat` | `647` | Số video của nhóm lệch nhất |
 | `nhom_khop_nhat` | `Howto & Style (US)` | Nhóm có tỷ số nhiễu nhỏ nhất |
-| `ty_so_khop_nhat` | `0.41` | Tỷ số nhiễu của nhóm khớp nhất |
-| `ty_so_lech_tren_khop` | `9.3` | Nhóm lệch nhất lệch gấp 9,3 lần nhóm khớp nhất |
+| `ty_so_khop_nhat` | `0.4` | Tỷ số nhiễu của nhóm khớp nhất |
+| `ty_so_lech_tren_khop` | `9.2` | Nhóm lệch nhất lệch gấp 9,2 lần nhóm khớp nhất (tính từ tỷ số chưa làm tròn) |
 | `so_nhom` | `44` | Số nhóm (quốc gia, danh mục) đủ 300 video |
 | `so_nhom_vuot_nhieu` | `24` | Số nhóm có tỷ số nhiễu lớn hơn 1 |
 | `so_bao_dong_gia_nigrini` | `5` | Nhóm có MAD từ 0,012 trở lên nhưng nằm trong nhiễu (đều ở US) |
 | `so_bo_sot_nigrini` | `8` | Nhóm có MAD dưới 0,012 nhưng lệch vượt nhiễu, gồm Entertainment của DE với 10.846 video |
-| `ty_so_nhieu_cap_ngoai` | `DE 5.66, FR 2.47, CA 0.91, US 0.65` | Tỷ số nhiễu khi gộp cả nước |
-| `spearman_ngay_dau_cuoi` | `0.83` | Tương quan thứ hạng tỷ số nhiễu giữa lượt xem ngày đầu và ngày cuối trên 44 nhóm |
+| `ty_so_nhieu_cap_ngoai` | `DE 5.67, FR 2.48, CA 0.92, US 0.63` | Tỷ số nhiễu khi gộp cả nước |
+| `spearman_ngay_dau_cuoi` | `0.82` | Tương quan thứ hạng tỷ số nhiễu giữa lượt xem ngày đầu và ngày cuối trên 44 nhóm |
 
 Cộng báo động giả và bỏ sót, ngưỡng Nigrini kết luận sai 13 trên 44 nhóm. Năm hình trong `ket_qua/hinh/`: `h1` tỷ lệ chữ số đầu của từng nước so với đường Benford; `h2` tỷ lệ video có chữ số đầu 1 theo tháng (DE thấp hơn mức Benford 30,1% cả 8 tháng); `h3` MAD từng nhóm theo số video, vùng nhiễu và hai ngưỡng Nigrini; `h4` bản đồ nhiệt tỷ số nhiễu theo danh mục và quốc gia; `h5` tỷ số nhiễu ngày đầu so với ngày cuối.
 
@@ -151,6 +151,6 @@ Cộng báo động giả và bỏ sót, ngưỡng Nigrini kết luận sai 13 t
 | Hệ điều hành đã chạy thử | Windows 11 (64 bit) |
 | Python | 3.12.10 |
 | Thư viện chính | pandas 3.1.2, numpy 2.5.5, matplotlib 3.11.2, PyYAML 6.0.4, pytest 9.2.0 (đủ danh sách ghim trong `requirements.txt`) |
-| Thời gian `tat-ca` | hơn một phút (xem `thoi_gian_chay_giay` trong `tom_tat.json`) |
+| Thời gian `tat-ca` | khoảng 6 giây (xem `thoi_gian_chay_giay` trong `tom_tat.json`) |
 | `pytest -q` | 23 ca qua hết trong khoảng 10 giây |
 | Tái lập | Chạy hai lần cho bảng và hình giống nhau từng byte; `data/raw` giữ nguyên mã băm |
