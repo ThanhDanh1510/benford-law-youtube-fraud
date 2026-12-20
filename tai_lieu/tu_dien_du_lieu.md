@@ -48,8 +48,8 @@ Mỗi dòng sai kiểu chỉ được đếm một lần. Trong dữ liệu này
 | `mad_dau` | MAD chữ số đầu: trung bình trị tuyệt đối chênh lệch giữa tỷ lệ quan sát và tỷ lệ Benford của 9 chữ số | thực | tỷ lệ, không đơn vị | 0,003566 đến 0,052103 | 0,002974 đến 0,045759 |
 | `mad_hai` | MAD chữ số thứ hai, chỉ xét lượt xem từ 10, trên 10 chữ số | thực | tỷ lệ | 0,001729 đến 0,016707 | 0,002059 đến 0,014852 |
 | `muc_nigrini` | Nhãn Nigrini của `mad_dau`: `phu hop chat` dưới 0,006; `chap nhan duoc` dưới 0,012; `bien` dưới 0,015; `khong phu hop` từ 0,015 | chuỗi | | 4 nhãn | 4 nhãn |
-| `pv95_nhieu` | Phân vị 95 của MAD mô phỏng ở cỡ mẫu `so_video` | thực | tỷ lệ | 0,003425 đến 0,019632 | 0,003401 đến 0,019702 |
-| `ty_so_nhieu` | `mad_dau / pv95_nhieu`; lớn hơn 1 là lệch vượt nhiễu | thực | lần | 0,410338 đến 3,803852 | 0,308844 đến 3,422264 |
+| `pv95_nhieu` | Phân vị 95 của MAD mô phỏng ở cỡ mẫu `so_video` | thực | tỷ lệ | 0,003385 đến 0,019393 | 0,003422 đến 0,019478 |
+| `ty_so_nhieu` | `mad_dau / pv95_nhieu`; lớn hơn 1 là lệch vượt nhiễu | thực | lần | 0,404899 đến 3,706202 | 0,298754 đến 3,209580 |
 
 ## Bảng b3: mức nhiễu theo cỡ mẫu
 
@@ -58,8 +58,8 @@ Mỗi dòng sai kiểu chỉ được đếm một lần. Trong dữ liệu này
 | Cột | Ý nghĩa | Kiểu | Đơn vị | Miền giá trị |
 |---|---|---|---|---|
 | `n` | Số con số trong một mẫu mô phỏng | nguyên | số | 300, 500, 1000, 2000, 3000, 5000, 10000 |
-| `trung_vi_mad` | Trung vị của 1000 MAD mô phỏng | thực | tỷ lệ | 0,002321 (n = 10000) đến 0,013104 (n = 300) |
-| `pv95_mad` | Phân vị 95 của 1000 MAD mô phỏng | thực | tỷ lệ | 0,003559 (n = 10000) đến 0,019987 (n = 300) |
+| `trung_vi_mad` | Trung vị của 1000 MAD mô phỏng | thực | tỷ lệ | 0,002342 (n = 10000) đến 0,013498 (n = 300) |
+| `pv95_mad` | Phân vị 95 của 1000 MAD mô phỏng | thực | tỷ lệ | 0,003575 (n = 10000) đến 0,020013 (n = 300) |
 
 ## Bảng b4: cấu trúc quốc gia
 
@@ -73,8 +73,8 @@ Mỗi dòng sai kiểu chỉ được đếm một lần. Trong dữ liệu này
 | `ty_le_len_trong_1_ngay` | Tỷ lệ video có ngày đầu lên trending cách ngày đăng (UTC) không quá 1 ngày, làm tròn 3 | thực | tỷ lệ 0 đến 1 | 0,45 (US) đến 0,899 (FR) |
 | `so_kenh_quen` | Số kênh có từ `nguong_kenh_quen` = 20 video khác nhau trên trending của nước | nguyên | kênh | 43 (US) đến 316 (DE) |
 | `ty_le_video_kenh_quen` | Tỷ lệ video thuộc các kênh quen, làm tròn 3 | thực | tỷ lệ 0 đến 1 | 0,235 (US) đến 0,492 (CA) |
-| `ty_so_nhieu` | Tỷ số nhiễu của cả nước | thực | lần | 0,651058 (US) đến 5,662096 (DE) |
-| `ty_so_bo_kenh_quen` | Tỷ số nhiễu sau khi bỏ video của kênh quen | thực | lần | 0,551257 (US) đến 4,973459 (DE) |
+| `ty_so_nhieu` | Tỷ số nhiễu của cả nước | thực | lần | 0,630664 (US) đến 5,674861 (DE) |
+| `ty_so_bo_kenh_quen` | Tỷ số nhiễu sau khi bỏ video của kênh quen | thực | lần | 0,538465 (US) đến 4,997163 (DE) |
 
 ## Bảng b5: chữ số 1 theo tháng
 

@@ -24,8 +24,6 @@ COT_KET_QUA = ["so_video", "mad_dau", "mad_hai", "muc_nigrini", "pv95_nhieu", "t
 class MucNhieu:
     """MAD sinh ra chi do lay mau n so dung Benford, uoc bang mo phong va nho san theo n."""
 
-    SO_SO_MOI_KHOI = 2_000_000
-
     def __init__(
         self, kiem_tra: KiemTraChuSo, so_lan: int, seed: int,
         phan_vi: float, khoang_log10: tuple[float, float],
@@ -37,7 +35,7 @@ class MucNhieu:
         self._bo_nho: dict[int, np.ndarray] = {}
 
     def mad_mo_phong(self, n: int) -> np.ndarray:
-        """MAD cua so_lan mau, moi mau n so 10^U(a, b); moi n dung lai seed tu dau.
+        """MAD cua so_lan mau, moi mau rut tu phan phoi da thuc theo ky vong Benford.
 
         Tham so:
             n: so luong so trong mot mau, tu 1 tro len.
@@ -53,28 +51,10 @@ class MucNhieu:
         if n in self._bo_nho:
             return self._bo_nho[n]
         rng = np.random.default_rng(self.seed)
-        buoc = max(1, self.SO_SO_MOI_KHOI // n)
-        cac_khoi = [
-            self._mad_mot_khoi(rng, min(buoc, self.so_lan - i), n)
-            for i in range(0, self.so_lan, buoc)
-        ]
-        self._bo_nho[n] = np.concatenate(cac_khoi) if cac_khoi else np.empty(0, dtype=float)
-        return self._bo_nho[n]
-
-    def _mad_mot_khoi(self, rng: np.random.Generator, so_dong: int, n: int) -> np.ndarray:
-        """MAD cua so_dong mau, moi mau n so; dem chu so cua ca khoi bang mot lan bincount."""
-        a, b = self.khoang_log10
-        chu_so = self.kiem_tra.trich_mang(np.power(10.0, rng.uniform(a, b, size=(so_dong, n))))
-        cac_chu_so = self.kiem_tra.cac_chu_so
-        k = len(cac_chu_so)
-        hang = np.broadcast_to(np.arange(so_dong)[:, None], chu_so.shape)
-        hop_le = chu_so >= 0
-        chi_so = hang[hop_le] * k + (chu_so[hop_le] - int(cac_chu_so[0]))
-        dem = np.bincount(chi_so, minlength=so_dong * k).reshape(so_dong, k)
-        tong = dem.sum(axis=1, keepdims=True)
-        ty_le_obs = np.divide(dem, tong, out=np.zeros_like(dem, dtype=float), where=tong > 0)
         ky_vong = self.kiem_tra.ty_le_ky_vong.to_numpy(dtype=float)
-        return np.mean(np.abs(ty_le_obs - ky_vong), axis=1)
+        dem = rng.multinomial(n, ky_vong, size=self.so_lan)
+        self._bo_nho[n] = np.mean(np.abs(dem / n - ky_vong), axis=1)
+        return self._bo_nho[n]
 
     def phan_vi(self, n: int) -> float:
         """Phan vi muc_phan_vi cua MAD nhieu o co mau n.
