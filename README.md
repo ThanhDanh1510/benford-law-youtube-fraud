@@ -1,6 +1,6 @@
 # Dấu vân tay Benford trên YouTube Trending
 
-Đồ án cuối kỳ MTH10605 (Python cho Khoa học Dữ liệu), nhóm 00. Tài liệu nằm trong `tai_lieu/`: [báo cáo](tai_lieu/BAO_CAO.pdf), [trình chiếu](tai_lieu/SLIDE.pdf), [từ điển dữ liệu](tai_lieu/tu_dien_du_lieu.md).
+Đồ án cuối kỳ MTH10605 (Python cho Khoa học Dữ liệu), nhóm 28. Tài liệu nằm trong `tai_lieu/`: [báo cáo](tai_lieu/BAO_CAO.pdf), [trình chiếu](tai_lieu/SLIDE.pdf), [từ điển dữ liệu](tai_lieu/tu_dien_du_lieu.md).
 
 ## Cau hoi phan tich
 
@@ -54,7 +54,7 @@ Hai notebook trong `notebooks/` đã lưu sẵn kết quả: `1.0` khảo sát d
 ## Cau truc thu muc
 
 ```
-nhom00_benford_trending/
+nhom28_benford_trending/
 |-- README.md, PHAN_CONG.md, requirements.txt, cau_hinh.yaml, pytest.ini, .gitignore, .gitattributes
 |-- chay.py                      # diem vao duy nhat, lop ChuongTrinh
 |-- data/
